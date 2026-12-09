@@ -1,0 +1,19 @@
+--- a/drivers/media/i2c/Kconfig
++++ b/drivers/media/i2c/Kconfig
+@@ -1811,6 +1811,16 @@
+ 	  To compile this driver as a module, choose M here: the
+ 	  module will be called max96717.
+ 
++
++config VIDEO_OV50H40
++	tristate "OmniVision OV50H40 sensor support"
++	depends on I2C && VIDEO_DEV
++	select MEDIA_CONTROLLER
++	select VIDEO_V4L2_SUBDEV_API
++	select V4L2_FWNODE
++	help
++	  OmniVision OV50H40 50MP C-PHY CMOS sensor driver for DJI Action 5 Pro.
++
+ endmenu
+ 
+ endif # VIDEO_DEV

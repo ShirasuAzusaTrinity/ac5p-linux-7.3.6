@@ -1,0 +1,11 @@
+--- a/drivers/gpu/drm/sysfb/simpledrm.c
++++ b/drivers/gpu/drm/sysfb/simpledrm.c
+@@ -937,7 +937,7 @@
+ 	if (ret)
+ 		return ret;
+ 
+-	drm_client_setup(dev, sdev->sysfb.fb_format);
++	drm_client_setup(dev, drm_format_info(DRM_FORMAT_XRGB8888));
+ 
+ 	return 0;
+ }

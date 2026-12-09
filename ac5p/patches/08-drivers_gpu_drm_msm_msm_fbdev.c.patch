@@ -1,0 +1,57 @@
+--- a/drivers/gpu/drm/msm/msm_fbdev.c
++++ b/drivers/gpu/drm/msm/msm_fbdev.c
+@@ -5,6 +5,7 @@
+  */
+ 
+ #include <linux/fb.h>
++#include <linux/workqueue.h>
+ 
+ #include <drm/drm_drv.h>
+ #include <drm/drm_crtc_helper.h>
+@@ -30,6 +31,18 @@
+ 				   drm_fb_helper_damage_range,
+ 				   drm_fb_helper_damage_area)
+ 
++
++static struct fb_info *msm_fbdev_active_fbi;
++static struct delayed_work msm_fbdev_refresh_work;
++
++static void msm_fbdev_refresh_fn(struct work_struct *work)
++{
++	struct fb_info *fbi = msm_fbdev_active_fbi;
++	if (fbi && fbi->par)
++		drm_fb_helper_damage_area(fbi, 0, 0, fbi->var.xres, fbi->var.yres);
++	schedule_delayed_work(&msm_fbdev_refresh_work, msecs_to_jiffies(33));
++}
++
+ static int msm_fbdev_mmap(struct fb_info *info, struct vm_area_struct *vma)
+ {
+ 	struct drm_fb_helper *helper = (struct drm_fb_helper *)info->par;
+@@ -106,9 +119,15 @@
+ 			sizes->fb_width, sizes->fb_height);
+ 
+ 	fourcc = drm_mode_legacy_fb_format(sizes->surface_bpp, sizes->surface_depth);
++	/* AC5P: this DPU scans out RGB order from byte 0, while
++	 * drm_mode_legacy_fb_format(32,24) yields XRGB8888 (B at byte 0),
++	 * which shows up as a red/blue channel swap on the panel.
++	 */
++	if (fourcc == DRM_FORMAT_XRGB8888)
++		fourcc = DRM_FORMAT_XBGR8888;
+ 	format = drm_get_format_info(dev, fourcc, DRM_FORMAT_MOD_LINEAR);
+ 	/* adreno needs pitch aligned to 32 pixels: */
+-	pitch = drm_format_info_min_pitch(format, 0, ALIGN(sizes->surface_width, 32));
++	pitch = drm_format_info_min_pitch(format, 0, sizes->surface_width);
+ 	size = ALIGN(pitch * sizes->surface_height, PAGE_SIZE);
+ 
+ 	/* allocate backing bo */
+@@ -177,6 +196,10 @@
+ 	/* The framebuffer still holds a reference on the GEM object. */
+ 	drm_gem_object_put(bo);
+ 
++	msm_fbdev_active_fbi = fbi;
++	INIT_DELAYED_WORK(&msm_fbdev_refresh_work, msm_fbdev_refresh_fn);
++	schedule_delayed_work(&msm_fbdev_refresh_work, msecs_to_jiffies(100));
++
+ 	return 0;
+ 
+ err_msm_gem_unpin:

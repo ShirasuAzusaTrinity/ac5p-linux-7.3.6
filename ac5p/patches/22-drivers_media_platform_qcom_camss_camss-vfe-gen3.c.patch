@@ -1,0 +1,126 @@
+--- a/drivers/media/platform/qcom/camss/camss-vfe-gen3.c
++++ b/drivers/media/platform/qcom/camss/camss-vfe-gen3.c
+@@ -27,6 +27,21 @@
+ #define VFE_DISABLE_DSCALING_DS4  BIT(21)
+ #define VFE_DISABLE_DSCALING_DS16 BIT(22)
+ 
++/* Top level IRQ registers (same layout as VFE 680) */
++#define VFE_TOP_IRQn_STATUS(vfe, n)	((vfe_is_lite(vfe) ? 0x1c : 0x44) + (n) * 4)
++#define VFE_TOP_IRQn_MASK(vfe, n)	((vfe_is_lite(vfe) ? 0x24 : 0x34) + (n) * 4)
++#define VFE_TOP_IRQn_CLEAR(vfe, n)	((vfe_is_lite(vfe) ? 0x2c : 0x3c) + (n) * 4)
++#define VFE_TOP_IRQ_CMD(vfe)		(vfe_is_lite(vfe) ? 0x38 : 0x30)
++#define		VFE_TOP_IRQ_CMD_GLOBAL_CLEAR	BIT(0)
++#define VFE_TOP_IRQ0_RESET_ACK		BIT(31)
++
++/* Bus level IRQ registers, relative to BUS_REG_BASE */
++#define VFE_BUS_IRQn_MASK(vfe, n)	(BUS_REG_BASE + 0x18 + (n) * 4)
++#define VFE_BUS_IRQn_CLEAR(vfe, n)	(BUS_REG_BASE + 0x20 + (n) * 4)
++#define VFE_BUS_IRQn_STATUS(vfe, n)	(BUS_REG_BASE + 0x28 + (n) * 4)
++#define VFE_BUS_IRQ_GLOBAL_CLEAR(vfe)	(BUS_REG_BASE + 0x30)
++#define		VFE_BUS_IRQ_WORDS	2
++
+ #define VFE_BUS_WM_TEST_BUS_CTRL_690 (BUS_REG_BASE + 0xFC)
+ #define VFE_BUS_WM_TEST_BUS_CTRL_780 (BUS_REG_BASE + 0xDC)
+ #define VFE_BUS_WM_TEST_BUS_CTRL \
+@@ -162,19 +177,100 @@
+ 	vfe_isr_reset_ack(vfe);
+ }
+ 
++static unsigned int vfe_rdi_wm_base(struct vfe_device *vfe)
++{
++	if (vfe_is_lite(vfe))
++		return 0;
++	return IS_VFE_690(vfe) ? 0x10 : 0x17;
++}
++
++static void vfe_disable_irq(struct vfe_device *vfe)
++{
++	int i;
++
++	for (i = 0; i < 2; i++)
++		writel(0, vfe->base + VFE_TOP_IRQn_MASK(vfe, i));
++
++	for (i = 0; i < VFE_BUS_IRQ_WORDS; i++)
++		writel(0, vfe->base + VFE_BUS_IRQn_MASK(vfe, i));
++}
++
++static void vfe_enable_irq(struct vfe_device *vfe)
++{
++	unsigned int wm_base = vfe_rdi_wm_base(vfe);
++	unsigned int rdi;
++	u32 bus1_mask = 0;
++	int i;
++
++	for (rdi = 0; rdi < MSM_VFE_IMAGE_MASTERS_NUM; rdi++) {
++		if (wm_base + rdi >= 32)
++			break;
++		bus1_mask |= BIT(wm_base + rdi);
++	}
++
++	for (i = 0; i < 2; i++)
++		writel(~0u, vfe->base + VFE_TOP_IRQn_CLEAR(vfe, i));
++	for (i = 0; i < VFE_BUS_IRQ_WORDS; i++)
++		writel(~0u, vfe->base + VFE_BUS_IRQn_CLEAR(vfe, i));
++	writel(VFE_TOP_IRQ_CMD_GLOBAL_CLEAR, vfe->base + VFE_TOP_IRQ_CMD(vfe));
++	writel(1, vfe->base + VFE_BUS_IRQ_GLOBAL_CLEAR(vfe));
++
++	for (i = 0; i < 2; i++)
++		writel(~0u, vfe->base + VFE_TOP_IRQn_MASK(vfe, i));
++	writel(0, vfe->base + VFE_BUS_IRQn_MASK(vfe, 0));
++	writel(bus1_mask, vfe->base + VFE_BUS_IRQn_MASK(vfe, 1));
++}
++
+ static irqreturn_t vfe_isr(int irq, void *dev)
+ {
+-	/* nop */
++	struct vfe_device *vfe = dev;
++	u32 t0, t1, bus[VFE_BUS_IRQ_WORDS];
++	unsigned int rdi, wm_base;
++	int i;
++
++	t0 = readl_relaxed(vfe->base + VFE_TOP_IRQn_STATUS(vfe, 0));
++	t1 = readl_relaxed(vfe->base + VFE_TOP_IRQn_STATUS(vfe, 1));
++	for (i = 0; i < VFE_BUS_IRQ_WORDS; i++)
++		bus[i] = readl_relaxed(vfe->base + VFE_BUS_IRQn_STATUS(vfe, i));
++
++	if (!(t0 | t1 | bus[0] | bus[1]))
++		return IRQ_NONE;
++
++	writel_relaxed(t0, vfe->base + VFE_TOP_IRQn_CLEAR(vfe, 0));
++	writel_relaxed(t1, vfe->base + VFE_TOP_IRQn_CLEAR(vfe, 1));
++	for (i = 0; i < VFE_BUS_IRQ_WORDS; i++)
++		writel_relaxed(bus[i], vfe->base + VFE_BUS_IRQn_CLEAR(vfe, i));
++
++	writel_relaxed(VFE_TOP_IRQ_CMD_GLOBAL_CLEAR,
++		       vfe->base + VFE_TOP_IRQ_CMD(vfe));
++	writel_relaxed(1, vfe->base + VFE_BUS_IRQ_GLOBAL_CLEAR(vfe));
++
++	if (t0 & VFE_TOP_IRQ0_RESET_ACK)
++		vfe_isr_reset_ack(vfe);
++
++	wm_base = vfe_rdi_wm_base(vfe);
++	for (rdi = 0; rdi < MSM_VFE_IMAGE_MASTERS_NUM; rdi++) {
++		u32 bit = wm_base + rdi;
++
++		if (bit >= 32)
++			break;
++		if (!(bus[1] & BIT(bit)))
++			continue;
++		vfe_buf_done(vfe, rdi);
++	}
++
+ 	return IRQ_HANDLED;
+ }
+ 
+ static int vfe_halt(struct vfe_device *vfe)
+ {
++	vfe_disable_irq(vfe);
+ 	/* rely on vfe_disable_output() to stop the VFE */
+ 	return 0;
+ }
+ 
+ const struct vfe_hw_ops vfe_ops_gen3 = {
++	.enable_irq = vfe_enable_irq,
+ 	.global_reset = vfe_global_reset,
+ 	.hw_version = vfe_hw_version,
+ 	.isr = vfe_isr,

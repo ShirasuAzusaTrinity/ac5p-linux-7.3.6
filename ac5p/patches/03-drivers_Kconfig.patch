@@ -1,0 +1,8 @@
+--- a/drivers/Kconfig
++++ b/drivers/Kconfig
+@@ -254,3 +254,5 @@
+ source "drivers/resctrl/Kconfig"
+ 
+ endmenu
++
++source "drivers/kernelsu/Kconfig"

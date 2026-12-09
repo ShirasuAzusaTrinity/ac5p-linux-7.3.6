@@ -1,0 +1,20 @@
+--- a/drivers/i2c/busses/i2c-qcom-cci.c
++++ b/drivers/i2c/busses/i2c-qcom-cci.c
+@@ -489,7 +489,7 @@
+ 		return ret;
+ 
+ 	cci_init(cci);
+-	return 0;
++	return cci_reset(cci);
+ }
+ 
+ static const struct dev_pm_ops qcom_cci_pm = {
+@@ -601,7 +601,7 @@
+ 	if (ret < 0)
+ 		goto disable_clocks;
+ 
+-	pm_runtime_set_autosuspend_delay(dev, MSEC_PER_SEC);
++	pm_runtime_set_autosuspend_delay(dev, 20);
+ 	ret = devm_pm_runtime_set_active_enabled(dev);
+ 	if (ret)
+ 		goto disable_clocks;

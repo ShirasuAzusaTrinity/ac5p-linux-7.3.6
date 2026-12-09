@@ -1,0 +1,58 @@
+--- a/drivers/gpu/drm/msm/dsi/dsi_host.c
++++ b/drivers/gpu/drm/msm/dsi/dsi_host.c
+@@ -4,6 +4,7 @@
+  */
+ 
+ #include <linux/clk.h>
++#include <linux/clk/clk-conf.h>
+ #include <linux/delay.h>
+ #include <linux/dma-mapping.h>
+ #include <linux/err.h>
+@@ -817,6 +818,18 @@
+ 					MSM_DSI_6G_VER_MINOR_V2_5_0);
+ }
+ 
++
++/* ac5p:rgb_swap: AC5P DSI RGB component order, runtime overridable.
++ * 0=SWAP_RGB 1=SWAP_RBG 2=SWAP_BGR 3=SWAP_BRG 4=SWAP_GRB 5=SWAP_GBR
++ * Default 0 keeps mainline behaviour. Write 2 for BGR (red/blue exchange).
++ * Takes effect on the next panel enable (screen off/on).
++ *   echo 2 > /sys/module/msm/parameters/dsi_rgb_swap
++ */
++static unsigned int msm_dsi_rgb_swap = 0;
++module_param_named(dsi_rgb_swap, msm_dsi_rgb_swap, uint, 0600);
++MODULE_PARM_DESC(dsi_rgb_swap,
++	"DSI output RGB component order (0=RGB 1=RBG 2=BGR 3=BRG 4=GRB 5=GBR)");
++
+ static void dsi_ctrl_enable(struct msm_dsi_host *msm_host,
+ 			struct msm_dsi_phy_shared_timings *phy_shared_timings, struct msm_dsi_phy *phy)
+ {
+@@ -846,12 +859,14 @@
+ 			data |= DSI_VID_CFG0_DATABUS_WIDEN;
+ 		dsi_write(msm_host, REG_DSI_VID_CFG0, data);
+ 
+-		/* Do not swap RGB colors */
+-		data = DSI_VID_CFG1_RGB_SWAP(SWAP_RGB);
+-		dsi_write(msm_host, REG_DSI_VID_CFG1, 0);
++		/* ac5p:rgb_swap: honour runtime RGB order; also fixed upstream bug that
++		 * computed `data` and then wrote literal 0 to VID_CFG1.
++		 */
++		data = DSI_VID_CFG1_RGB_SWAP(msm_dsi_rgb_swap);
++		dsi_write(msm_host, REG_DSI_VID_CFG1, data);
+ 	} else {
+-		/* Do not swap RGB colors */
+-		data = DSI_CMD_CFG0_RGB_SWAP(SWAP_RGB);
++		/* ac5p:rgb_swap: honour runtime RGB order (command mode path used by AC5P) */
++		data = DSI_CMD_CFG0_RGB_SWAP(msm_dsi_rgb_swap);
+ 		data |= DSI_CMD_CFG0_DST_FORMAT(dsi_get_cmd_fmt(mipi_fmt));
+ 		dsi_write(msm_host, REG_DSI_CMD_CFG0, data);
+ 
+@@ -2514,6 +2529,8 @@
+ 	}
+ 
+ 	pm_runtime_get_sync(&msm_host->pdev->dev);
++	/* Re-apply assigned-clock-parents now that DSI PHY PLL is enabled & ticking */
++	of_clk_set_defaults(msm_host->pdev->dev.of_node, false);
+ 	ret = cfg_hnd->ops->link_clk_set_rate(msm_host);
+ 	if (!ret)
+ 		ret = cfg_hnd->ops->link_clk_enable(msm_host);

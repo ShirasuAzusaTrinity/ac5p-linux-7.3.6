@@ -1,0 +1,13 @@
+--- a/drivers/net/wireless/broadcom/brcm80211/brcmfmac/fweh.h
++++ b/drivers/net/wireless/broadcom/brcm80211/brcmfmac/fweh.h
+@@ -369,6 +369,10 @@
+ 	struct brcmf_event *event_packet;
+ 	u16 subtype, usr_stype;
+ 
++	if (IS_ENABLED(CONFIG_BRCMDBG))
++		pr_err("brcmfmac INSTR skb ENTER proto=0x%04x len=%u\n",
++		       ntohs(skb->protocol), skb->len);
++
+ 	/* only process events when protocol matches */
+ 	if (skb->protocol != cpu_to_be16(ETH_P_LINK_CTL))
+ 		return;

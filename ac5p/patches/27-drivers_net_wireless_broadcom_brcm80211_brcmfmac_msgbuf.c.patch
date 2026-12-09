@@ -1,0 +1,38 @@
+--- a/drivers/net/wireless/broadcom/brcm80211/brcmfmac/msgbuf.c
++++ b/drivers/net/wireless/broadcom/brcm80211/brcmfmac/msgbuf.c
+@@ -1142,6 +1142,10 @@
+ 	idx = le32_to_cpu(event->msg.request_id);
+ 	buflen = le16_to_cpu(event->event_data_len);
+ 
++	if (IS_ENABLED(CONFIG_BRCMDBG))
++		pr_err("brcmfmac INSTR ev ENTER: idx=%u buflen=%u ifidx=%u\n",
++		       idx, buflen, event->msg.ifidx);
++
+ 	if (msgbuf->cur_eventbuf)
+ 		msgbuf->cur_eventbuf--;
+ 	brcmf_msgbuf_rxbuf_event_post(msgbuf);
+@@ -1163,8 +1167,24 @@
+ 		goto exit;
+ 	}
+ 
++	if (skb_headlen(skb) >= 14) {
++		const u8 *p = skb->data;
++
++		if (IS_ENABLED(CONFIG_BRCMDBG))
++			pr_err("brcmfmac INSTR ev HDR: len=%u hdr=%02x%02x%02x%02x%02x%02x %02x%02x%02x%02x%02x%02x etype=%02x%02x\n",
++			       skb->len, p[0], p[1], p[2], p[3], p[4], p[5],
++			       p[6], p[7], p[8], p[9], p[10], p[11], p[12], p[13]);
++	} else {
++		if (IS_ENABLED(CONFIG_BRCMDBG))
++			pr_err("brcmfmac INSTR ev HDR: short len=%u\n", skb->len);
++	}
++
+ 	skb->protocol = eth_type_trans(skb, ifp->ndev);
+ 
++	if (IS_ENABLED(CONFIG_BRCMDBG))
++		pr_err("brcmfmac INSTR ev POST: proto=0x%04x\n",
++		       ntohs(skb->protocol));
++
+ 	brcmf_fweh_process_skb(ifp->drvr, skb, 0, GFP_KERNEL);
+ 
+ exit:

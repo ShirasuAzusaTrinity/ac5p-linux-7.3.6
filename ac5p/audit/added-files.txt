@@ -1,0 +1,13 @@
+README.md
+ac5p
+arch/arm64/boot/dts/qcom/sm8550-dji-osmo-action5-pro-drm.dts
+arch/arm64/boot/dts/qcom/sm8550-dji-osmo-action5-pro-full.dts
+arch/arm64/boot/dts/qcom/sm8550-dji-osmo-action5-pro-npu.dts
+arch/arm64/boot/dts/qcom/sm8550-dji-osmo-action5-pro-touch.dts
+arch/arm64/boot/dts/qcom/sm8550-dji-osmo-action5-pro-wifi.dts
+drivers/gpu/drm/panel/panel-truly-ch13613.c
+drivers/gpu/drm/panel/panel-visionox-rm690c0.c
+drivers/kernelsu
+drivers/media/i2c/ov50h40.c
+drivers/media/i2c/ov50h40_regs.h
+drivers/staging/android

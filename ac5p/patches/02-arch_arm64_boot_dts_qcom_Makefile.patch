@@ -1,0 +1,12 @@
+--- a/arch/arm64/boot/dts/qcom/Makefile
++++ b/arch/arm64/boot/dts/qcom/Makefile
+@@ -473,3 +473,9 @@
+ dtb-$(CONFIG_ARCH_QCOM)	+= x1p64100-microsoft-denali.dtb x1p64100-microsoft-denali-el2.dtb
+ x1p42100-microsoft-sp12in-el2-dtbs	:= x1p42100-microsoft-sp12in.dtb x1-el2.dtbo
+ dtb-$(CONFIG_ARCH_QCOM)	+= x1p42100-microsoft-sp12in.dtb x1p42100-microsoft-sp12in-el2.dtb
++
++dtb-$(CONFIG_ARCH_QCOM) += sm8550-dji-osmo-action5-pro-wifi.dtb
++dtb-$(CONFIG_ARCH_QCOM) += sm8550-dji-osmo-action5-pro-touch.dtb
++dtb-$(CONFIG_ARCH_QCOM) += sm8550-dji-osmo-action5-pro-drm.dtb
++dtb-$(CONFIG_ARCH_QCOM) += sm8550-dji-osmo-action5-pro-npu.dtb
++dtb-$(CONFIG_ARCH_QCOM) += sm8550-dji-osmo-action5-pro-full.dtb

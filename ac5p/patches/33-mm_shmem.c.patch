@@ -1,0 +1,38 @@
+--- a/mm/shmem.c
++++ b/mm/shmem.c
+@@ -2962,17 +2962,27 @@
+ 	return retval;
+ }
+ 
+-static int shmem_mmap_prepare(struct vm_area_desc *desc)
++/*
++ * shmem_file_vm_ops() - Pick the correct vm_operations_struct for a shmem file.
++ *
++ * shmem_file_setup() leaves the inode unlinked (i_nlink == 0), so files created
++ * that way must use shmem_anon_vm_ops; a file that is still linked in a tmpfs
++ * mount uses shmem_vm_ops.  The two ops tables are currently identical, but the
++ * distinction is observable through vma_is_anon_shmem()/vma_is_shmem().
++ *
++ * Exported to built-in users only (no EXPORT_SYMBOL needed).
++ */
++const struct vm_operations_struct *shmem_file_vm_ops(struct file *file)
+ {
+-	struct file *file = desc->file;
+ 	struct inode *inode = file_inode(file);
+ 
+-	file_accessed(file);
+-	/* This is anonymous shared memory if it is unlinked at the time of mmap */
+-	if (inode->i_nlink)
+-		desc->vm_ops = &shmem_vm_ops;
+-	else
+-		desc->vm_ops = &shmem_anon_vm_ops;
++	return inode->i_nlink ? &shmem_vm_ops : &shmem_anon_vm_ops;
++}
++
++static int shmem_mmap_prepare(struct vm_area_desc *desc)
++{
++	file_accessed(desc->file);
++	desc->vm_ops = shmem_file_vm_ops(desc->file);
+ 	return 0;
+ }
+ 

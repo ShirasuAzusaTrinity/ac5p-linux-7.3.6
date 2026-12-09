@@ -1,0 +1,23 @@
+--- a/drivers/dma-buf/dma-heap.c
++++ b/drivers/dma-buf/dma-heap.c
+@@ -317,6 +317,20 @@
+ 
+ static char *dma_heap_devnode(const struct device *dev, umode_t *mode)
+ {
++	/*
++	 * AC5P: dma_heap_init() is a subsys_initcall, so it runs before Android's
++	 * init starts the ueventd handler. The /dev/dma_heap/* uevents are therefore
++	 * lost and the "/dev/dma_heap/system 0444 system system" rule in
++	 * /system/etc/ueventd.rc is never applied; the node stays at the kernel
++	 * class default crw------- and mediacodec/media.swcodec cannot open it
++	 * O_RDWR, which breaks C2 software encoders (screenrecord / scrcpy /
++	 * MediaCodec surface encode). Set the mode here instead.
++	 * The kernel heap name is "system"; vendor-style "system-*" heaps are
++	 * treated the same way. Everything else (reserved, *cma_region) stays 0600.
++	 */
++	if (mode && !strncmp(dev_name(dev), "system", 6))
++		*mode = 0666;
++
+ 	return kasprintf(GFP_KERNEL, "dma_heap/%s", dev_name(dev));
+ }
+ 

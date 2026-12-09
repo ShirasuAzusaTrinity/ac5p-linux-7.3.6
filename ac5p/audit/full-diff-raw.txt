@@ -1,0 +1,324 @@
+Only in /root/ac5p-src-clean/linux-7.3.6: .git
+Files /root/upstream/linux-7.3.6/.gitignore and /root/ac5p-src-clean/linux-7.3.6/.gitignore differ
+Only in /root/ac5p-src-clean/linux-7.3.6: README.md
+Only in /root/ac5p-src-clean/linux-7.3.6: ac5p
+Files /root/upstream/linux-7.3.6/arch/arm64/boot/dts/qcom/Makefile and /root/ac5p-src-clean/linux-7.3.6/arch/arm64/boot/dts/qcom/Makefile differ
+Only in /root/ac5p-src-clean/linux-7.3.6/arch/arm64/boot/dts/qcom: sm8550-dji-osmo-action5-pro-drm.dts
+Only in /root/ac5p-src-clean/linux-7.3.6/arch/arm64/boot/dts/qcom: sm8550-dji-osmo-action5-pro-full.dts
+Only in /root/ac5p-src-clean/linux-7.3.6/arch/arm64/boot/dts/qcom: sm8550-dji-osmo-action5-pro-full.dts.pre-bt
+Only in /root/ac5p-src-clean/linux-7.3.6/arch/arm64/boot/dts/qcom: sm8550-dji-osmo-action5-pro-npu.dts
+Only in /root/ac5p-src-clean/linux-7.3.6/arch/arm64/boot/dts/qcom: sm8550-dji-osmo-action5-pro-touch.dts
+Only in /root/ac5p-src-clean/linux-7.3.6/arch/arm64/boot/dts/qcom: sm8550-dji-osmo-action5-pro-wifi.dts
+Files /root/upstream/linux-7.3.6/drivers/Kconfig and /root/ac5p-src-clean/linux-7.3.6/drivers/Kconfig differ
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers: Kconfig.orig-ac5p
+Files /root/upstream/linux-7.3.6/drivers/Makefile and /root/ac5p-src-clean/linux-7.3.6/drivers/Makefile differ
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers: Makefile.orig-ac5p
+Files /root/upstream/linux-7.3.6/drivers/clk/qcom/dispcc-sm8550.c and /root/ac5p-src-clean/linux-7.3.6/drivers/clk/qcom/dispcc-sm8550.c differ
+Files /root/upstream/linux-7.3.6/drivers/dma-buf/dma-heap.c and /root/ac5p-src-clean/linux-7.3.6/drivers/dma-buf/dma-heap.c differ
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/dma-buf: dma-heap.c.orig-ac5p-mode
+Files /root/upstream/linux-7.3.6/drivers/gpu/drm/msm/dsi/dsi_host.c and /root/ac5p-src-clean/linux-7.3.6/drivers/gpu/drm/msm/dsi/dsi_host.c differ
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/gpu/drm/msm/dsi: dsi_host.c.pre-rgbswap
+Files /root/upstream/linux-7.3.6/drivers/gpu/drm/msm/msm_fbdev.c and /root/ac5p-src-clean/linux-7.3.6/drivers/gpu/drm/msm/msm_fbdev.c differ
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/gpu/drm/msm: msm_fbdev.c.pre-xbgr
+Files /root/upstream/linux-7.3.6/drivers/gpu/drm/panel/Kconfig and /root/ac5p-src-clean/linux-7.3.6/drivers/gpu/drm/panel/Kconfig differ
+Files /root/upstream/linux-7.3.6/drivers/gpu/drm/panel/Makefile and /root/ac5p-src-clean/linux-7.3.6/drivers/gpu/drm/panel/Makefile differ
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/gpu/drm/panel: panel-truly-ch13613.c
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/gpu/drm/panel: panel-visionox-rm690c0.c
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/gpu/drm/panel: panel-visionox-rm690c0.c.pre-page20
+Files /root/upstream/linux-7.3.6/drivers/gpu/drm/sysfb/simpledrm.c and /root/ac5p-src-clean/linux-7.3.6/drivers/gpu/drm/sysfb/simpledrm.c differ
+Files /root/upstream/linux-7.3.6/drivers/i2c/busses/i2c-qcom-cci.c and /root/ac5p-src-clean/linux-7.3.6/drivers/i2c/busses/i2c-qcom-cci.c differ
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/iio/pressure: ..module-common.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/iio/pressure: .Module.symvers.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/iio/pressure: .cros_ec_baro.ko.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/iio/pressure: .cros_ec_baro.mod.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/iio/pressure: .cros_ec_baro.mod.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/iio/pressure: .cros_ec_baro.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/iio/pressure: .module-common.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/iio/pressure: .modules.order.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/iio/pressure: .mpl3115.ko.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/iio/pressure: .mpl3115.mod.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/iio/pressure: .mpl3115.mod.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/iio/pressure: .mpl3115.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/iio/pressure: .st_pressure.ko.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/iio/pressure: .st_pressure.mod.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/iio/pressure: .st_pressure.mod.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/iio/pressure: .st_pressure.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/iio/pressure: .st_pressure_buffer.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/iio/pressure: .st_pressure_core.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/iio/pressure: .st_pressure_i2c.ko.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/iio/pressure: .st_pressure_i2c.mod.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/iio/pressure: .st_pressure_i2c.mod.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/iio/pressure: .st_pressure_i2c.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/iio/pressure: Module.symvers
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/iio/pressure: cros_ec_baro.ko
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/iio/pressure: cros_ec_baro.mod
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/iio/pressure: cros_ec_baro.mod.c
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/iio/pressure: cros_ec_baro.mod.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/iio/pressure: cros_ec_baro.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/iio/pressure: modules.order
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/iio/pressure: mpl3115.ko
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/iio/pressure: mpl3115.mod
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/iio/pressure: mpl3115.mod.c
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/iio/pressure: mpl3115.mod.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/iio/pressure: mpl3115.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/iio/pressure: st_pressure.ko
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/iio/pressure: st_pressure.mod
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/iio/pressure: st_pressure.mod.c
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/iio/pressure: st_pressure.mod.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/iio/pressure: st_pressure.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/iio/pressure: st_pressure_buffer.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/iio/pressure: st_pressure_core.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/iio/pressure: st_pressure_i2c.ko
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/iio/pressure: st_pressure_i2c.mod
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/iio/pressure: st_pressure_i2c.mod.c
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/iio/pressure: st_pressure_i2c.mod.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/iio/pressure: st_pressure_i2c.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers: kernelsu
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/i2c: ..module-common.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/i2c: .Module.symvers.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/i2c: .ir-kbd-i2c.ko.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/i2c: .ir-kbd-i2c.mod.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/i2c: .ir-kbd-i2c.mod.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/i2c: .ir-kbd-i2c.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/i2c: .module-common.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/i2c: .modules.order.cmd
+Files /root/upstream/linux-7.3.6/drivers/media/i2c/Kconfig and /root/ac5p-src-clean/linux-7.3.6/drivers/media/i2c/Kconfig differ
+Files /root/upstream/linux-7.3.6/drivers/media/i2c/Makefile and /root/ac5p-src-clean/linux-7.3.6/drivers/media/i2c/Makefile differ
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/i2c: Module.symvers
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/i2c: ir-kbd-i2c.ko
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/i2c: ir-kbd-i2c.mod
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/i2c: ir-kbd-i2c.mod.c
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/i2c: ir-kbd-i2c.mod.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/i2c: ir-kbd-i2c.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/i2c: modules.order
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/i2c: ov50h40.c
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/i2c: ov50h40.c.bak-20261204
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/i2c: ov50h40_regs.h
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: ..module-common.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: .Module.symvers.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: .camss-csid-340.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: .camss-csid-4-1.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: .camss-csid-4-7.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: .camss-csid-680.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: .camss-csid-gen2.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: .camss-csid-gen3.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: .camss-csid.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: .camss-csiphy-2ph-1-0.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: .camss-csiphy-3ph-1-0.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: .camss-csiphy.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: .camss-format.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: .camss-ispif.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: .camss-tpg-gen1.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: .camss-tpg.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: .camss-vfe-17x.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: .camss-vfe-340.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: .camss-vfe-4-1.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: .camss-vfe-4-7.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: .camss-vfe-4-8.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: .camss-vfe-480.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: .camss-vfe-680.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: .camss-vfe-gen1.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: .camss-vfe-gen3.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: .camss-vfe-vbif.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: .camss-vfe.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: .camss-video.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: .camss.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: .module-common.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: .modules.order.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: .qcom-camss.ko.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: .qcom-camss.mod.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: .qcom-camss.mod.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: .qcom-camss.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: Module.symvers
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: camss-csid-340.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: camss-csid-4-1.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: camss-csid-4-7.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: camss-csid-680.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: camss-csid-gen2.o
+Files /root/upstream/linux-7.3.6/drivers/media/platform/qcom/camss/camss-csid-gen3.c and /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss/camss-csid-gen3.c differ
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: camss-csid-gen3.o
+Files /root/upstream/linux-7.3.6/drivers/media/platform/qcom/camss/camss-csid.c and /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss/camss-csid.c differ
+Files /root/upstream/linux-7.3.6/drivers/media/platform/qcom/camss/camss-csid.h and /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss/camss-csid.h differ
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: camss-csid.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: camss-csiphy-2ph-1-0.o
+Files /root/upstream/linux-7.3.6/drivers/media/platform/qcom/camss/camss-csiphy-3ph-1-0.c and /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss/camss-csiphy-3ph-1-0.c differ
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: camss-csiphy-3ph-1-0.o
+Files /root/upstream/linux-7.3.6/drivers/media/platform/qcom/camss/camss-csiphy.c and /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss/camss-csiphy.c differ
+Files /root/upstream/linux-7.3.6/drivers/media/platform/qcom/camss/camss-csiphy.h and /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss/camss-csiphy.h differ
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: camss-csiphy.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: camss-format.o
+Files /root/upstream/linux-7.3.6/drivers/media/platform/qcom/camss/camss-ispif.c and /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss/camss-ispif.c differ
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: camss-ispif.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: camss-tpg-gen1.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: camss-tpg.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: camss-vfe-17x.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: camss-vfe-340.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: camss-vfe-4-1.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: camss-vfe-4-7.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: camss-vfe-4-8.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: camss-vfe-480.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: camss-vfe-680.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: camss-vfe-gen1.o
+Files /root/upstream/linux-7.3.6/drivers/media/platform/qcom/camss/camss-vfe-gen3.c and /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss/camss-vfe-gen3.c differ
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: camss-vfe-gen3.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: camss-vfe-vbif.o
+Files /root/upstream/linux-7.3.6/drivers/media/platform/qcom/camss/camss-vfe.c and /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss/camss-vfe.c differ
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: camss-vfe.o
+Files /root/upstream/linux-7.3.6/drivers/media/platform/qcom/camss/camss-video.c and /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss/camss-video.c differ
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: camss-video.o
+Files /root/upstream/linux-7.3.6/drivers/media/platform/qcom/camss/camss.c and /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss/camss.c differ
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: camss.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: modules.order
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: qcom-camss.ko
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: qcom-camss.mod
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: qcom-camss.mod.c
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: qcom-camss.mod.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/media/platform/qcom/camss: qcom-camss.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211: ..module-common.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211: .Module.symvers.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211: .module-common.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211: .modules.order.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211: Module.symvers
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: .Module.symvers.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: .acpi.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: .bcdc.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: .bcmsdh.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: .brcmfmac.ko.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: .brcmfmac.mod.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: .brcmfmac.mod.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: .brcmfmac.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: .btcoex.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: .cfg80211.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: .chip.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: .common.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: .commonring.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: .core.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: .debug.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: .dmi.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: .feature.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: .firmware.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: .flowring.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: .fweh.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: .fwil.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: .fwsignal.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: .fwvid.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: .modules.order.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: .msgbuf.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: .of.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: .p2p.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: .pcie.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: .pno.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: .proto.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: .sdio.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: .vendor.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: .xtlv.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: Module.symvers
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: acpi.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac/bca: .brcmfmac-bca.ko.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac/bca: .brcmfmac-bca.mod.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac/bca: .brcmfmac-bca.mod.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac/bca: .brcmfmac-bca.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac/bca: .core.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac/bca: .module.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac/bca: .modules.order.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac/bca: brcmfmac-bca.ko
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac/bca: brcmfmac-bca.mod
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac/bca: brcmfmac-bca.mod.c
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac/bca: brcmfmac-bca.mod.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac/bca: brcmfmac-bca.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac/bca: core.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac/bca: module.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac/bca: modules.order
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: bcdc.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: bcmsdh.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: brcmfmac.ko
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: brcmfmac.mod
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: brcmfmac.mod.c
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: brcmfmac.mod.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: brcmfmac.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: btcoex.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: cfg80211.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: chip.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: common.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: commonring.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: core.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac/cyw: .brcmfmac-cyw.ko.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac/cyw: .brcmfmac-cyw.mod.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac/cyw: .brcmfmac-cyw.mod.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac/cyw: .brcmfmac-cyw.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac/cyw: .core.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac/cyw: .module.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac/cyw: .modules.order.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac/cyw: brcmfmac-cyw.ko
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac/cyw: brcmfmac-cyw.mod
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac/cyw: brcmfmac-cyw.mod.c
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac/cyw: brcmfmac-cyw.mod.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac/cyw: brcmfmac-cyw.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac/cyw: core.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac/cyw: module.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac/cyw: modules.order
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: debug.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: dmi.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: feature.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: firmware.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: flowring.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: fweh.c.pre-instr
+Files /root/upstream/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac/fweh.h and /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac/fweh.h differ
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: fweh.h.orig-ac5p-instr
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: fweh.h.pre-instr
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: fweh.h.pre-v2
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: fweh.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: fwil.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: fwsignal.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: fwvid.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: modules.order
+Files /root/upstream/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac/msgbuf.c and /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac/msgbuf.c differ
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: msgbuf.c.orig-ac5p-instr
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: msgbuf.c.pre-v2
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: msgbuf.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: of.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: p2p.o
+Files /root/upstream/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac/pcie.c and /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac/pcie.c differ
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: pcie.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: pno.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: proto.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: sdio.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: vendor.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac/wcc: .brcmfmac-wcc.ko.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac/wcc: .brcmfmac-wcc.mod.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac/wcc: .brcmfmac-wcc.mod.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac/wcc: .brcmfmac-wcc.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac/wcc: .core.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac/wcc: .module.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac/wcc: .modules.order.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac/wcc: brcmfmac-wcc.ko
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac/wcc: brcmfmac-wcc.mod
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac/wcc: brcmfmac-wcc.mod.c
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac/wcc: brcmfmac-wcc.mod.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac/wcc: brcmfmac-wcc.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac/wcc: core.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac/wcc: module.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac/wcc: modules.order
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmfmac: xtlv.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmutil: .brcmutil.ko.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmutil: .brcmutil.mod.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmutil: .brcmutil.mod.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmutil: .brcmutil.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmutil: .d11.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmutil: .modules.order.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmutil: .utils.o.cmd
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmutil: brcmutil.ko
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmutil: brcmutil.mod
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmutil: brcmutil.mod.c
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmutil: brcmutil.mod.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmutil: brcmutil.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmutil: d11.o
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmutil: modules.order
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/brcmutil: utils.o
+Files /root/upstream/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/include/brcm_hw_ids.h and /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211/include/brcm_hw_ids.h differ
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/net/wireless/broadcom/brcm80211: modules.order
+Files /root/upstream/linux-7.3.6/drivers/staging/Kconfig and /root/ac5p-src-clean/linux-7.3.6/drivers/staging/Kconfig differ
+Files /root/upstream/linux-7.3.6/drivers/staging/Makefile and /root/ac5p-src-clean/linux-7.3.6/drivers/staging/Makefile differ
+Only in /root/ac5p-src-clean/linux-7.3.6/drivers/staging: android
+Files /root/upstream/linux-7.3.6/include/linux/shmem_fs.h and /root/ac5p-src-clean/linux-7.3.6/include/linux/shmem_fs.h differ
+Files /root/upstream/linux-7.3.6/mm/shmem.c and /root/ac5p-src-clean/linux-7.3.6/mm/shmem.c differ

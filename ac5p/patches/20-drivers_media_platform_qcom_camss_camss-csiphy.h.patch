@@ -1,0 +1,10 @@
+--- a/drivers/media/platform/qcom/camss/camss-csiphy.h
++++ b/drivers/media/platform/qcom/camss/camss-csiphy.h
+@@ -38,6 +38,7 @@
+ 	int num_data;
+ 	struct csiphy_lane *data;
+ 	struct csiphy_lane clk;
++	bool is_cphy;
+ };
+ 
+ struct csiphy_csi2_cfg {

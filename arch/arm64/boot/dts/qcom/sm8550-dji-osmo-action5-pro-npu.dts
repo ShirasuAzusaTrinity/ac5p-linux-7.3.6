@@ -1,0 +1,898 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR BSD-3-Clause)
+/dts-v1/;
+
+#include <dt-bindings/gpio/gpio.h>
+#include <dt-bindings/interrupt-controller/irq.h>
+#include <dt-bindings/regulator/qcom,rpmh-regulator.h>
+#include <dt-bindings/sound/qcom,q6dsp-lpass-ports.h>
+#include "sm8550.dtsi"
+#include "pm8550.dtsi"
+#include "pm8550b.dtsi"
+
+/* Replace generic SM8550 reservations with the stock camera's fixed map. */
+/delete-node/ &reserved_memory;
+
+/ {
+	model = "DJI Osmo Action 5 Pro (QCS8550)";
+	compatible = "dji,osmo-action5-pro", "qcom,qcs8550", "qcom,sm8550";
+
+	aliases {
+		serial0 = &uart7;
+		mmc0 = &sdhc_2;
+	};
+
+	chosen {
+		stdout-path = "serial0:921600n8";
+	};
+
+	vreg_wlan_en: regulator-wlan-en {
+		compatible = "regulator-fixed";
+		regulator-name = "wlan-en";
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+		gpio = <&tlmm 80 GPIO_ACTIVE_HIGH>;
+		enable-active-high;
+		pinctrl-names = "default";
+		pinctrl-0 = <&wlan_en_active>;
+		startup-delay-us = <150000>;
+		regulator-boot-on;
+		regulator-always-on;
+	};
+
+	/delete-node/ memory@a0000000;
+	memory@80000000 {
+		device_type = "memory";
+		/* camera-live.dts:15; omit only its zero-sized d8800000 tuple. */
+		reg = <0x0 0x80000000 0x0 0x00e00000>,
+		      <0x0 0x811d0000 0x0 0x56e30000>,
+		      <0x0 0xd8140000 0x0 0x00020000>,
+		      <0x0 0xe1bb0000 0x0 0x1e450000>,
+		      <0x8 0x80000000 0x0 0x3bb00000>,
+		      <0x8 0xc0000000 0x0 0xc0000000>;
+	};
+
+	/*
+	 * Keep every nonzero fixed stock reservation, even for unused devices.
+	 * Protect OEM reusable memory, splash and DCAM with no-map as well.
+	 * Dynamic vendor heaps have no fixed address and are deliberately absent.
+	 */
+	reserved_memory: reserved-memory {
+		#address-cells = <2>;
+		#size-cells = <2>;
+		ranges;
+
+		hyp-region@80000000 {
+			reg = <0x0 0x80000000 0x0 0x00a00000>;
+			no-map;
+		};
+
+		cpusys-vm-region@80a00000 {
+			reg = <0x0 0x80a00000 0x0 0x00400000>;
+			no-map;
+		};
+
+		hyp-region@80e00000 {
+			reg = <0x0 0x80e00000 0x0 0x00400000>;
+			no-map;
+		};
+
+		xbl-dt-log-merged-region@81a00000 {
+			reg = <0x0 0x81a00000 0x0 0x00260000>;
+			no-map;
+		};
+
+		aop-cmd-db-region@81c60000 {
+			compatible = "qcom,cmd-db";
+			reg = <0x0 0x81c60000 0x0 0x00020000>;
+			no-map;
+		};
+
+		chipinfo-region@81cf4000 {
+			reg = <0x0 0x81cf4000 0x0 0x00001000>;
+			no-map;
+		};
+
+		aop-config-merged-region@81c80000 {
+			reg = <0x0 0x81c80000 0x0 0x00074000>;
+			no-map;
+		};
+
+		smem: smem@81d00000 {
+			compatible = "qcom,smem";
+			reg = <0x0 0x81d00000 0x0 0x00200000>;
+			hwlocks = <&tcsr_mutex 3>;
+			no-map;
+		};
+
+		adsp-mhi-region@81f00000 {
+			reg = <0x0 0x81f00000 0x0 0x00020000>;
+			no-map;
+		};
+
+		global-sync-region@82600000 {
+			reg = <0x0 0x82600000 0x0 0x00100000>;
+			no-map;
+		};
+
+		tz-stat-region@82700000 {
+			reg = <0x0 0x82700000 0x0 0x00100000>;
+			no-map;
+		};
+
+		mpss_mem: mpss-region@8a800000 {
+			reg = <0x0 0x8a800000 0x0 0x10800000>;
+			no-map;
+		};
+
+		q6_mpss_dtb_mem: q6-mpss-dtb-region@9b000000 {
+			reg = <0x0 0x9b000000 0x0 0x00080000>;
+			no-map;
+		};
+
+		ipa_fw_mem: ipa-fw-region@9b080000 {
+			reg = <0x0 0x9b080000 0x0 0x00010000>;
+			no-map;
+		};
+
+		ipa-gsi-region@9b090000 {
+			reg = <0x0 0x9b090000 0x0 0x0000a000>;
+			no-map;
+		};
+
+		gpu_micro_code_mem: gpu-micro-code-region@9b09a000 {
+			reg = <0x0 0x9b09a000 0x0 0x00002000>;
+			no-map;
+		};
+
+		spss-region@9b100000 {
+			reg = <0x0 0x9b100000 0x0 0x00180000>;
+			no-map;
+		};
+
+		spu-tz-shared-region@9b280000 {
+			reg = <0x0 0x9b280000 0x0 0x00060000>;
+			no-map;
+		};
+
+		spu-modem-shared-region@9b2e0000 {
+			reg = <0x0 0x9b2e0000 0x0 0x00020000>;
+			no-map;
+		};
+
+		camera-region@9b300000 {
+			reg = <0x0 0x9b300000 0x0 0x00800000>;
+			no-map;
+		};
+
+		video_mem: video-region@9bb00000 {
+			reg = <0x0 0x9bb00000 0x0 0x01000000>;
+			no-map;
+		};
+
+		cvp_mem: cvp-region@9cb00000 {
+			reg = <0x0 0x9cb00000 0x0 0x00700000>;
+			no-map;
+		};
+
+		cdsp_mem: cdsp-region@9d200000 {
+			reg = <0x0 0x9d200000 0x0 0x02000000>;
+			no-map;
+		};
+
+		q6_cdsp_dtb_mem: q6-cdsp-dtb-region@9f200000 {
+			reg = <0x0 0x9f200000 0x0 0x00080000>;
+			no-map;
+		};
+
+		q6_adsp_dtb_mem: q6-adsp-dtb-region@9f280000 {
+			reg = <0x0 0x9f280000 0x0 0x00080000>;
+			no-map;
+		};
+
+		adspslpi_mem: adspslpi-region@9f300000 {
+			reg = <0x0 0x9f300000 0x0 0x04080000>;
+			no-map;
+		};
+
+		splash-region@b8000000 {
+			reg = <0x0 0xb8000000 0x0 0x02b00000>;
+			no-map;
+		};
+
+		mpss_dsm_mem: mpss-dsm-region@d4d00000 {
+			reg = <0x0 0xd4d00000 0x0 0x03300000>;
+			no-map;
+		};
+
+		xbl-sc-region@d8100000 {
+			reg = <0x0 0xd8100000 0x0 0x00040000>;
+			no-map;
+		};
+
+		cpucp-fw-region@d8140000 {
+			reg = <0x0 0xd8140000 0x0 0x001c0000>;
+			no-map;
+		};
+
+		qtee-region@d8300000 {
+			reg = <0x0 0xd8300000 0x0 0x00500000>;
+			no-map;
+		};
+
+		hwfence-shbuf-region@e6440000 {
+			reg = <0x0 0xe6440000 0x0 0x002dd000>;
+			no-map;
+		};
+
+		trust-ui-vm-region@f3800000 {
+			reg = <0x0 0xf3800000 0x0 0x040ee000>;
+			no-map;
+		};
+
+		trust-ui-vm-dump-region@f78ee000 {
+			reg = <0x0 0xf78ee000 0x0 0x00001000>;
+			no-map;
+		};
+
+		trust-ui-vm-qrtr-region@f78ef000 {
+			reg = <0x0 0xf78ef000 0x0 0x00009000>;
+			no-map;
+		};
+
+		trust-ui-vm-vblk0-ring-region@f78f8000 {
+			reg = <0x0 0xf78f8000 0x0 0x00004000>;
+			no-map;
+		};
+
+		trust-ui-vm-vblk1-ring-region@f78fc000 {
+			reg = <0x0 0xf78fc000 0x0 0x00004000>;
+			no-map;
+		};
+
+		trust-ui-vm-swiotlb-region@f7900000 {
+			reg = <0x0 0xf7900000 0x0 0x00100000>;
+			no-map;
+		};
+
+		oem-vm-vblk0-ring-region@f7afc000 {
+			reg = <0x0 0xf7afc000 0x0 0x00004000>;
+			no-map;
+		};
+
+		oem-vm-swiotlb-region@f7b00000 {
+			reg = <0x0 0xf7b00000 0x0 0x00100000>;
+			no-map;
+		};
+
+		oem-vm-region@f7c00000 {
+			reg = <0x0 0xf7c00000 0x0 0x04800000>;
+			no-map;
+		};
+
+		llcc-lpi-region@ff800000 {
+			reg = <0x0 0xff800000 0x0 0x00600000>;
+			no-map;
+		};
+
+		dcam-region@8c0000000 {
+			reg = <0x8 0xc0000000 0x0 0xa8c00000>;
+			no-map;
+		};
+	};
+};
+
+&apps_rsc {
+	/* PMIC suffixes b/e follow stock ldobN/ldoeN resource names. */
+	regulators-0 {
+		compatible = "qcom,pm8550-rpmh-regulators";
+		qcom,pmic-id = "b";
+
+		vreg_l5b: ldo5 {
+			regulator-name = "ldob5";
+			regulator-min-microvolt = <3104000>;
+			regulator-max-microvolt = <3104000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+		};
+
+		vreg_l8b: ldo8 {
+			regulator-name = "ldob8";
+			regulator-min-microvolt = <1800000>;
+			regulator-max-microvolt = <3008000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+		};
+
+		vreg_l9b: ldo9 {
+			regulator-name = "ldob9";
+			regulator-min-microvolt = <2960000>;
+			regulator-max-microvolt = <3008000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+		};
+
+		vreg_l11b: ldo11 {
+			regulator-name = "ldob11";
+			regulator-min-microvolt = <1200000>;
+			regulator-max-microvolt = <1200000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+			regulator-always-on;
+		};
+
+		vreg_l12b: ldo12 {
+			regulator-name = "ldob12";
+			regulator-min-microvolt = <1800000>;
+			regulator-max-microvolt = <1800000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+			regulator-always-on;
+		};
+
+		vreg_l13b: ldo13 {
+			regulator-name = "ldob13";
+			regulator-min-microvolt = <3000000>;
+			regulator-max-microvolt = <3000000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+			regulator-always-on;
+		};
+
+		vreg_l14b: ldo14 {
+			regulator-name = "ldob14";
+			regulator-min-microvolt = <3200000>;
+			regulator-max-microvolt = <3200000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+			regulator-always-on;
+		};
+
+		vreg_l15b: ldo15 {
+			regulator-name = "ldob15";
+			regulator-min-microvolt = <1800000>;
+			regulator-max-microvolt = <1800000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+		};
+	};
+
+	regulators-1 {
+		compatible = "qcom,pm8550vs-rpmh-regulators";
+		qcom,pmic-id = "e";
+
+		vreg_l1e: ldo1 {
+			regulator-name = "ldoe1";
+			regulator-min-microvolt = <880000>;
+			regulator-max-microvolt = <912000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+		};
+
+		vreg_l3e: ldo3 {
+			regulator-name = "ldoe3";
+			regulator-min-microvolt = <1200000>;
+			regulator-max-microvolt = <1200000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+		};
+	};
+};
+
+&pm8550_gpios {
+	sdc2_card_det_n: sdc2-card-det-state {
+		pins = "gpio12";
+		function = "normal";
+		input-enable;
+		output-disable;
+		bias-pull-up;
+		power-source = <1>;
+	};
+};
+
+&pm8550b_eusb2_repeater {
+	vdd18-supply = <&vreg_l15b>;
+	vdd3-supply = <&vreg_l5b>;
+
+	/* Stock value/register pairs: 0b/51, 03/54, 03/57, 06/53. */
+	qcom,tune-usb2-amplitude = /bits/ 8 <0x0b>;
+	qcom,tune-usb2-preem = /bits/ 8 <0x03>;
+	qcom,tune-usb2-disc-thres = /bits/ 8 <0x06>;
+	/* Upstream PM8550B init already writes squelch register 0x54 = 3. */
+};
+
+&qupv3_id_0 {
+	status = "okay";
+};
+
+&sdhc_2 {
+	vmmc-supply = <&vreg_l9b>;
+	vqmmc-supply = <&vreg_l8b>;
+	cd-gpios = <&pm8550_gpios 12 GPIO_ACTIVE_LOW>;
+	pinctrl-names = "default", "sleep";
+	pinctrl-0 = <&sdc2_default>, <&sdc2_card_det_n>;
+	pinctrl-1 = <&sdc2_sleep>, <&sdc2_card_det_n>;
+	bus-width = <4>;
+	no-sdio;
+	no-mmc;
+	/* Bringup policy: avoid unvalidated UHS voltage switching and tuning. */
+	no-1-8-v;
+	max-frequency = <25000000>;
+	status = "okay";
+};
+
+&sleep_clk {
+	clock-frequency = <32000>;
+};
+
+&uart7 {
+	status = "okay";
+};
+
+&usb_1 {
+	/delete-property/ usb-role-switch;
+	dr_mode = "peripheral";
+	maximum-speed = "high-speed";
+	phys = <&usb_1_hsphy>;
+	phy-names = "usb2-phy";
+	qcom,select-utmi-as-pipe-clk;
+	status = "okay";
+};
+
+&usb_1_hsphy {
+	vdd-supply = <&vreg_l1e>;
+	vdda12-supply = <&vreg_l3e>;
+	phys = <&pm8550b_eusb2_repeater>;
+	status = "okay";
+};
+
+&xo_board {
+	clock-frequency = <76800000>;
+};
+
+&pcie0 {
+	wake-gpios = <&tlmm 96 GPIO_ACTIVE_HIGH>;
+	perst-gpios = <&tlmm 94 GPIO_ACTIVE_LOW>;
+	vddpe-3v3-supply = <&vreg_wlan_en>;
+
+	pinctrl-0 = <&pcie0_default_state>;
+	pinctrl-names = "default";
+
+	status = "okay";
+};
+
+&pcie0_phy {
+	vdda-phy-supply = <&vreg_l1e>;
+	vdda-pll-supply = <&vreg_l3e>;
+
+	status = "okay";
+};
+
+&tlmm {
+	wlan_en_active: wlan-en-active-state {
+		pins = "gpio80";
+		function = "gpio";
+		drive-strength = <2>;
+		bias-pull-up;
+	};
+};
+
+&qupv3_id_1 {
+	status = "okay";
+};
+
+&i2c10 {
+	clock-frequency = <400000>;
+	status = "okay";
+
+	touchscreen@24 {
+		compatible = "cypress,tt21000";
+		reg = <0x24>;
+		interrupt-parent = <&tlmm>;
+		interrupts = <25 IRQ_TYPE_EDGE_FALLING>;
+		reset-gpios = <&tlmm 73 GPIO_ACTIVE_LOW>;
+		vdd-supply = <&vreg_l14b>;
+		vddio-supply = <&vreg_l12b>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&ts2_active>;
+	};
+};
+
+&tlmm {
+	ts2_active: ts2-active-state {
+		rst-pins {
+			pins = "gpio73";
+			function = "gpio";
+			drive-strength = <2>;
+			bias-pull-up;
+		};
+
+		int-pins {
+			pins = "gpio25";
+			function = "gpio";
+			drive-strength = <2>;
+			bias-pull-up;
+		};
+	};
+};
+
+&mdss {
+	status = "okay";
+};
+
+&mdss_mdp {
+	pinctrl-names = "default";
+	pinctrl-0 = <&sde_te_active>, <&sde_te_sec_active>;
+	status = "okay";
+};
+
+&mdss_dsi0 {
+	vdda-supply = <&vreg_l3e>;
+	status = "okay";
+
+	panel@0 {
+		compatible = "visionox,rm690c0-ac5p";
+		reg = <0>;
+
+		vddio-supply = <&vreg_l12b>;
+		vdd-supply = <&vreg_l11b>;
+		vci-supply = <&vreg_l13b>;
+		reset-gpios = <&tlmm 106 GPIO_ACTIVE_LOW>;
+		vci-en-gpios = <&tlmm 110 GPIO_ACTIVE_HIGH>;
+
+		port {
+			panel_in: endpoint {
+				remote-endpoint = <&mdss_dsi0_out>;
+			};
+		};
+	};
+};
+
+&mdss_dsi0_out {
+	remote-endpoint = <&panel_in>;
+	data-lanes = <0>;
+};
+
+&mdss_dsi0_phy {
+	vdds-supply = <&vreg_l1e>;
+	status = "okay";
+};
+
+&tlmm {
+	sde_te_active: sde-te-active-state {
+		pins = "gpio86";
+		function = "mdp_vsync";
+		drive-strength = <2>;
+		bias-pull-down;
+	};
+};
+
+/*
+ * Disable hardware-fused Adreno GPU subsystem cleanly (QCS_KALAMAP-3-AD)
+ */
+&gpu {
+	status = "disabled";
+};
+
+&gpucc {
+	status = "disabled";
+};
+
+&adreno_smmu {
+	status = "disabled";
+};
+
+/* Hexagon CDSP (HTP NPU) + FastRPC (/dev/fastrpc-cdsp) */
+&remoteproc_cdsp {
+	firmware-name = "qcom/sm8550/dji/cdsp.mdt",
+			"qcom/sm8550/dji/cdsp_dtb.mdt";
+	status = "okay";
+};
+
+/* Hexagon ADSP + FastRPC (/dev/fastrpc-adsp) + PMIC GLINK (Battery) */
+&remoteproc_adsp {
+	firmware-name = "qcom/sm8550/dji/adsp.mdt",
+			"qcom/sm8550/dji/adsp_dtb.mdt";
+	status = "okay";
+};
+
+/* Iris VPU30 Hardware Video Codec (/dev/video0 dec, /dev/video1 enc) */
+&iris {
+	firmware-name = "qcom/vpu/vpu30_4v.mbn";
+	status = "okay";
+};
+
+/* EVA (CVP @ 0x0ab00000) hardware accelerator */
+&soc {
+	eva: eva@ab00000 {
+		compatible = "qcom,ac5p-eva";
+		reg = <0x0 0x0ab00000 0x0 0x100000>;
+		interrupts = <GIC_SPI 234 IRQ_TYPE_LEVEL_HIGH 0>,
+			     <GIC_SPI 235 IRQ_TYPE_LEVEL_HIGH 0>;
+		power-domains = <&rpmhpd RPMHPD_MXC>,
+				<&rpmhpd RPMHPD_MMCX>,
+				<&videocc VIDEO_CC_MVS1C_GDSC>,
+				<&videocc VIDEO_CC_MVS1_GDSC>;
+		power-domain-names = "mxc", "mmcx", "mvs1c", "mvs1";
+		clocks = <&gcc GCC_VIDEO_AXI1_CLK>,
+			 <&videocc VIDEO_CC_MVS1C_CLK>,
+			 <&videocc VIDEO_CC_MVS1_CLK>;
+		clock-names = "iface", "core", "cvp";
+		resets = <&gcc GCC_VIDEO_AXI1_CLK_ARES>,
+			 <&videocc CVP_VIDEO_CC_MVS1C_BCR>;
+		reset-names = "axi", "core";
+		iommus = <&apps_smmu 0x1920 0>;
+		dma-coherent;
+		memory-region = <&cvp_mem>;
+		firmware-name = "qcom/sm8550/dji/evass.mbn";
+		status = "okay";
+	};
+};
+
+/* PMIC GLINK -> qcom_battmgr (real battery %, voltage, current, USB-C power!) */
+/ {
+	pmic-glink {
+		compatible = "qcom,sm8550-pmic-glink", "qcom,pmic-glink";
+		#address-cells = <1>;
+		#size-cells = <0>;
+	};
+
+	/* Action 5 Pro physical Shutter & Power/QuickSwitch buttons */
+	gpio-keys {
+		compatible = "gpio-keys";
+		label = "ac5p-gpio-keys";
+
+		key-shutter {
+			label = "shutter_key";
+			gpios = <&tlmm 55 GPIO_ACTIVE_HIGH>;
+			linux,code = <212>; /* KEY_CAMERA */
+			debounce-interval = <15>;
+			wakeup-source;
+		};
+
+		key-power {
+			label = "power_key";
+			gpios = <&tlmm 56 GPIO_ACTIVE_LOW>;
+			linux,code = <116>; /* KEY_POWER */
+			debounce-interval = <15>;
+			wakeup-source;
+		};
+	};
+};
+
+/* I2C Hub 0 (0x980000) -> LPS28DFW Barometer / Diving Water-Depth / Altitude sensor @ 0x5c */
+&i2c_master_hub_0 {
+	status = "okay";
+};
+
+&i2c_hub_0 {
+	status = "okay";
+};
+
+/* PM8550 RGB Status Tally LEDs (Red / Green / Blue) - exact sm8550-hdk syntax */
+&pm8550_pwm {
+	#address-cells = <1>;
+	#size-cells = <0>;
+	status = "okay";
+
+	led@1 {
+		reg = <1>;
+		function = "status";
+		color = <1>; /* RED */
+		default-state = "off";
+	};
+
+	led@2 {
+		reg = <2>;
+		function = "status";
+		color = <2>; /* GREEN */
+		default-state = "off";
+	};
+
+	led@3 {
+		reg = <3>;
+		function = "status";
+		color = <3>; /* BLUE */
+		default-state = "off";
+	};
+};
+
+/* Camera MCLK2 pinctrl + CCI1 -> OV50H40 @ 0x36 -> CSIPHY5 (MIPI C-PHY 3-trio) */
+&tlmm {
+	cam2_mclk_default: cam2-mclk-default-state {
+		pins = "gpio102";
+		function = "cam_mclk";
+		drive-strength = <2>;
+		bias-disable;
+	};
+};
+
+&cci1 {
+	status = "okay";
+};
+
+&cci1_i2c0 {
+	ov50h40@36 {
+		compatible = "ovti,ov50h40";
+		reg = <0x36>;
+		clocks = <&camcc CAM_CC_MCLK2_CLK>;
+		clock-names = "xclk";
+		power-domains = <&camcc CAM_CC_TITAN_TOP_GDSC>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&cam2_mclk_default>;
+		reset-gpios = <&tlmm 118 GPIO_ACTIVE_LOW>;
+		pwr-sw-gpios = <&tlmm 116 GPIO_ACTIVE_HIGH>;
+		pwr-volt-sw-gpios = <&tlmm 119 GPIO_ACTIVE_HIGH>;
+
+		port {
+			ov50h40_ep: endpoint {
+				bus-type = <1>; /* V4L2_FWNODE_BUS_TYPE_CSI2_CPHY */
+				data-lanes = <0 1 2>;
+				link-frequencies = /bits/ 64 <1330000000>;
+				remote-endpoint = <&csiphy5_ep>;
+			};
+		};
+	};
+};
+
+&camss {
+	vdda-phy-supply = <&vreg_l1e>;
+	vdda-pll-supply = <&vreg_l3e>;
+	status = "okay";
+
+	ports {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		port@5 {
+			reg = <5>;
+
+			csiphy5_ep: endpoint {
+				bus-type = <1>; /* V4L2_FWNODE_BUS_TYPE_CSI2_CPHY */
+				data-lanes = <0 1 2>;
+				remote-endpoint = <&ov50h40_ep>;
+			};
+		};
+	};
+};
+
+/* AMS AS7341 11-channel spectral color-temperature sensor (@ 0x39 on i2c_hub_2 / 0x988000) */
+&i2c_hub_2 {
+	status = "okay";
+};
+
+/* Front OLED Panel: Truly CH13613 (342x342 60Hz 1-lane CMD mode on DSI1) */
+&mdss_dsi1 {
+	vdda-supply = <&vreg_l3e>;
+	status = "okay";
+
+	panel@0 {
+		compatible = "truly,ch13613-ac5p";
+		reg = <0>;
+
+		vddio-supply = <&vreg_l12b>;
+		vdd-supply = <&vreg_l11b>;
+		vci-supply = <&vreg_l13b>;
+		reset-gpios = <&tlmm 105 GPIO_ACTIVE_LOW>;
+		vci-en-gpios = <&tlmm 109 GPIO_ACTIVE_HIGH>;
+
+		port {
+			front_panel_in: endpoint {
+				remote-endpoint = <&mdss_dsi1_out>;
+			};
+		};
+	};
+};
+
+&mdss_dsi1_out {
+	remote-endpoint = <&front_panel_in>;
+	data-lanes = <0>;
+};
+
+&mdss_dsi1_phy {
+	vdds-supply = <&vreg_l1e>;
+	status = "okay";
+};
+
+&tlmm {
+	sde_te_sec_active: sde-te-sec-active-state {
+		pins = "gpio87";
+		function = "mdp_vsync";
+		drive-strength = <2>;
+		bias-pull-down;
+	};
+
+	ts1_active: ts1-active-state {
+		rst-pins {
+			pins = "gpio72";
+			function = "gpio";
+			drive-strength = <2>;
+			bias-pull-up;
+		};
+
+		int-pins {
+			pins = "gpio28";
+			function = "gpio";
+			drive-strength = <2>;
+			bias-pull-up;
+		};
+	};
+};
+
+/* Front OLED Touchscreen: FocalTech FTS @ 0x38 on I2C9 (0x884000) */
+&i2c9 {
+	clock-frequency = <400000>;
+	status = "okay";
+
+	touchscreen@38 {
+		compatible = "focaltech,ft5426";
+		reg = <0x38>;
+		interrupt-parent = <&tlmm>;
+		interrupts = <28 IRQ_TYPE_EDGE_FALLING>;
+		reset-gpios = <&tlmm 72 GPIO_ACTIVE_LOW>;
+		vcc-supply = <&vreg_l14b>;
+		iovcc-supply = <&vreg_l12b>;
+		touchscreen-size-x = <342>;
+		touchscreen-size-y = <342>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&ts1_active>;
+	};
+};
+
+/* I2C Hub 3 (0x98c000) -> Awinic AW8896 SmartPA @ 0x34 */
+&i2c_hub_3 {
+	status = "okay";
+};
+
+/* SM8550 AudioReach + On-chip LPASS 4-Mic DMIC Array (DMIC0/1/2/3 on LPI GPIO 6/7/8/9) */
+&lpass_tlmm {
+	status = "okay";
+};
+
+&lpass_vamacro {
+	pinctrl-names = "default";
+	pinctrl-0 = <&dmic01_default>, <&dmic23_default>;
+	qcom,dmic-sample-rate = <4800000>;
+	vdd-micb-supply = <&vreg_l15b>;
+	status = "okay";
+};
+
+&lpass_txmacro {
+	status = "okay";
+};
+
+/ {
+	sound {
+		compatible = "qcom,sm8550-sndcard", "qcom,sm8450-sndcard";
+		model = "QCS8550-AC5P";
+		audio-routing = "TX DMIC0", "vdd-micb",
+				"TX DMIC1", "vdd-micb",
+				"TX DMIC2", "vdd-micb",
+				"TX DMIC3", "vdd-micb",
+				"VA DMIC0", "vdd-micb",
+				"VA DMIC1", "vdd-micb",
+				"VA DMIC2", "vdd-micb",
+				"VA DMIC3", "vdd-micb";
+
+		tx-capture-dai-link {
+			link-name = "TX DMIC Capture";
+
+			cpu {
+				sound-dai = <&q6apmbedai TX_CODEC_DMA_TX_3>;
+			};
+
+			codec {
+				sound-dai = <&lpass_txmacro 0>;
+			};
+
+			platform {
+				sound-dai = <&q6apm>;
+			};
+		};
+
+		va-capture-dai-link {
+			link-name = "VA DMIC Capture";
+
+			cpu {
+				sound-dai = <&q6apmbedai VA_CODEC_DMA_TX_0>;
+			};
+
+			codec {
+				sound-dai = <&lpass_vamacro 0>;
+			};
+
+			platform {
+				sound-dai = <&q6apm>;
+			};
+		};
+	};
+};

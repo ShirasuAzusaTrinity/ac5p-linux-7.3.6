@@ -1,0 +1,28 @@
+--- a/.gitignore
++++ b/.gitignore
+@@ -193,3 +193,25 @@
+ 
+ # bc language scripts (not LLVM bitcode)
+ !kernel/time/timeconst.bc
++
++#
++# AC5P: keep our own patch archive tracked even though upstream ignores
++# any directory named "patches"
++#
++!ac5p/patches/
++!ac5p/patches/**
++
++#
++# AC5P local-port backup snapshots (never tracked)
++#
++# The kernel .gitignore has no rule for editor/backup copies, and many of
++# these were produced while porting. Matched anywhere in the tree.
++#
++*.orig
++*.orig-*
++*.orig-ac5p
++*.orig-ac5p-*
++*.rej
++*.bak
++*.bak-*
++*.pre-*

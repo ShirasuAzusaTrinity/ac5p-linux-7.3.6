@@ -1,0 +1,40 @@
+--- a/drivers/media/platform/qcom/camss/camss-video.c
++++ b/drivers/media/platform/qcom/camss/camss-video.c
+@@ -19,9 +19,9 @@
+ #include "camss.h"
+ 
+ #define CAMSS_FRAME_MIN_WIDTH		1
+-#define CAMSS_FRAME_MAX_WIDTH		8191
++#define CAMSS_FRAME_MAX_WIDTH		8192
+ #define CAMSS_FRAME_MIN_HEIGHT		1
+-#define CAMSS_FRAME_MAX_HEIGHT_RDI	8191
++#define CAMSS_FRAME_MAX_HEIGHT_RDI	8192
+ #define CAMSS_FRAME_MAX_HEIGHT_PIX	4096
+ 
+ /* -----------------------------------------------------------------------------
+@@ -282,8 +282,24 @@
+ 		subdev = media_entity_to_v4l2_subdev(entity);
+ 
+ 		ret = v4l2_subdev_call(subdev, video, s_stream, 1);
+-		if (ret < 0 && ret != -ENOIOCTLCMD)
++		if (ret < 0 && ret != -ENOIOCTLCMD) {
++			struct media_entity *stop_ent = &vdev->entity;
++
++			while (stop_ent != entity) {
++				struct media_pad *spad = &stop_ent->pads[0];
++
++				if (!(spad->flags & MEDIA_PAD_FL_SINK))
++					break;
++				spad = media_pad_remote_pad_first(spad);
++				if (!spad || !is_media_entity_v4l2_subdev(spad->entity) ||
++				    spad->entity == entity)
++					break;
++				stop_ent = spad->entity;
++				v4l2_subdev_call(media_entity_to_v4l2_subdev(stop_ent),
++						 video, s_stream, 0);
++			}
+ 			goto error;
++		}
+ 	}
+ 
+ 	return 0;
