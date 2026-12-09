@@ -1,3 +1,4 @@
+# 33 modified tracked files (upstream file exists and content differs)
 .gitignore
 arch/arm64/boot/dts/qcom/Makefile
 drivers/Kconfig

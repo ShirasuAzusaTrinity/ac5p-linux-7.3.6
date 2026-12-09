@@ -1,0 +1,3 @@
+# 0 files deleted relative to pristine linux-7.3.6
+# (Documentation/.renames.txt is absent from every git checkout because upstream
+#  .gitignore line 13 ".*" excludes it -- it was never tracked, so it is not a deletion.)

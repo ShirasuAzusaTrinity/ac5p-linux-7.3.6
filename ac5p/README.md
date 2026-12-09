@@ -2,26 +2,36 @@
 
 本目录记录本内核树相对 **上游 mainline `linux-7.3.6`** 的**全部**改动。
 
-所有数据由权威对比得出：
+所有数据由权威对比得出，方法已写在 [`audit/full-diff-raw.txt`](audit/full-diff-raw.txt) 的头部：
 
 ```bash
-# 上游基准
+# 1) 上游基准
 curl -O https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.3.6.tar.xz
-# sha256 = 8183d475a76a0faffa92d6cd500af421f589dfd0300a0f1060bb875e11d45723
+#    size   = 162,613,036 B
+#    sha256 = 8183d475a76a0faffa92d6cd500af421f589dfd0300a0f1060bb875e11d45723
 tar -xf linux-7.3.6.tar.xz
 
-# 权威对比
-diff -rq linux-7.3.6 <本树>
+# 2) 取本仓库的"已提交内容"，排除 .git 与工作树噪声
+git clone <this repo> repo
+cd repo && git archive HEAD | tar -x -C ../repo-export && cd ..
+
+# 3) 权威对比（--no-dereference 让符号链接按链接本身比较）
+LC_ALL=C diff -rq --no-dereference linux-7.3.6 repo-export
 ```
 
 ## 总览
 
-| 类别 | 数量 |
-|---|---|
-| 修改的既有文件 | **33** |
-| 新增文件（不含 KSU 与构建产物） | **12** |
-| 删除的文件 | **0** |
-| 净增行数 | **+485 / −38**（33 个修改文件合计） |
+| 类别 | 数量 | 说明 |
+|---|---|---|
+| 修改的既有文件 | **33** | 上游同名文件存在，内容不同 |
+| 新增源文件 | **10** | 上游无此路径 |
+| 新增目录 | **3** | `ac5p/`（39 条目）、`drivers/kernelsu/`（163 文件）、`drivers/staging/android/`（6 文件） |
+| 删除的既有文件 | **0** | — |
+| 净增行数 | **+485 / −38** | 仅统计 33 个修改文件 |
+
+> `diff -rq` 会多报一条 `Only in <upstream>/Documentation: .renames.txt`。
+> 这是 `tools/docs/gen-renames.py` 的生成物，被上游内核 `.gitignore` 第 13 行 `.*` 排除，
+> **任何 git checkout 都不含它**，不是本仓库删除的文件。
 
 ## 目录结构
 
@@ -29,12 +39,17 @@ diff -rq linux-7.3.6 <本树>
 ac5p/
 ├── README.md                  ← 本文件
 ├── config-7.3.6-ac5p          ← 实际构建用 .config（263,332 B）
-└── patches/                   ← 33 个 diff -u 补丁，与下方顺序一致
-    ├── 01-.gitignore.patch
-    ├── 02-arch_arm64_boot_dts_qcom_Makefile.patch
-    ├── 03-drivers_Kconfig.patch
-    ├── ...
-    └── 33-mm_shmem.patch
+├── patches/                   ← 33 个 diff -u 补丁，与下方顺序一致
+│   ├── 01-.gitignore.patch
+│   ├── 02-arch_arm64_boot_dts_qcom_Makefile.patch
+│   ├── 03-drivers_Kconfig.patch
+│   ├── ...
+│   └── 33-mm_shmem.c.patch
+└── audit/
+    ├── full-diff-raw.txt      ← `diff -rq --no-dereference` 原始输出（主机路径已剥离）
+    ├── modified-files.txt     ← 33 个被修改文件
+    ├── added-files.txt        ← 新增文件
+    └── deleted-files.txt      ← 删除清单（0 条）
 ```
 
 补丁为 `a/` `b/` 前缀形式，应用方式：
@@ -45,6 +60,15 @@ for p in /path/to/ac5p/patches/*.patch; do
     patch -p1 < "$p"
 done
 ```
+
+补丁有效性实测（在全新解压的上游树上）：
+
+| 检查 | 结果 |
+|---|---|
+| `patch -p1 --dry-run` 全部 33 个 | 失败 **0** |
+| 实际应用 | 失败 **0** |
+| 应用后与仓库内容逐字节 `cmp` | identical **33** / differs **0** |
+| 残留 `.rej` | **0** |
 
 ---
 
@@ -104,11 +128,11 @@ AC5P 走的是 **command mode** 面板，所以必须覆盖该路径。
 | `CONFIG_DRM_PANEL_VISIONOX_RM690C0` | Visionox RM690C0（AC5P 主面板之一） |
 | `CONFIG_DRM_PANEL_TRULY_CH13613` | Truly CH13613（另一批次面板） |
 
-### 新增 `drivers/gpu/drm/panel/panel-visionox-rm690c0.c`（322 行）
+### 新增 `drivers/gpu/drm/panel/panel-visionox-rm690c0.c`（322 行 / 8,577 B）
 
 AC5P 的 AMOLED 面板驱动，MIPI-DSI command mode。含初始化序列、亮度表、睡眠/唤醒。
 
-### 新增 `drivers/gpu/drm/panel/panel-truly-ch13613.c`（330 行）
+### 新增 `drivers/gpu/drm/panel/panel-truly-ch13613.c`（330 行 / 9,130 B）
 
 同机另一批次面板。两套面板通过 DT 中的 `compatible` 区分，固件里是哪个就加载哪个。
 
@@ -119,12 +143,12 @@ AC5P 的 AMOLED 面板驱动，MIPI-DSI command mode。含初始化序列、亮�
 AC5P 用 **OV50H40**（50MP OmniVision，C-PHY）单摄。上游主线从未支持这代组合，
 因此改动量最大。
 
-### 新增 `drivers/media/i2c/ov50h40.c`（709 行）
+### 新增 `drivers/media/i2c/ov50h40.c`（709 行 / 20,267 B）
 
 OV50H40 图像传感器驱动：I2C 寄存器读写、V4L2 子设备、电源序列、
 上电/下电、曝光/增益控制、格式枚举（含 50MP 全分辨率与 binning 模式）。
 
-### 新增 `drivers/media/i2c/ov50h40_regs.h`（1,742 行）
+### 新增 `drivers/media/i2c/ov50h40_regs.h`（1,742 行 / 38,433 B）
 
 传感器初始化寄存器表。
 
@@ -220,7 +244,7 @@ if (IS_ENABLED(CONFIG_BRCMDBG))
 	pr_err("brcmfmac INSTR ...");
 ```
 
-fweh.h 1 处，msgbuf.c 3 处。默认 `CONFIG_BRCMDBG=n`，运行时零输出。
+`fweh.h` 1 处，`msgbuf.c` 3 处。默认 `CONFIG_BRCMDBG=n`，运行时零输出。
 
 ---
 
@@ -228,16 +252,16 @@ fweh.h 1 处，msgbuf.c 3 处。默认 `CONFIG_BRCMDBG=n`，运行时零输出�
 
 Android 12 的 GSI 需要 `/dev/ashmem`。上游主线在 5.x 后就删除了 ashmem。
 
-### 新增 `drivers/staging/android/` 整个目录
+### 新增 `drivers/staging/android/` 整个目录（6 文件 / 1,049 行）
 
-| 文件 | 行数 | 说明 |
-|---|---|---|
-| `ashmem.c` | 930 | 完整 ashmem 驱动（ioctl / mmap / 引用计数 / 回收） |
-| `ashmem.h` | 27 | 内部头 |
-| `uapi/ashmem.h` | 48 | UAPI ioctl 定义（`ASHMEM_SET_NAME` 等） |
-| `trace/ashmem.h` | 29 | tracepoint |
-| `Kconfig` | — | `CONFIG_ASHMEM` |
-| `Makefile` | — | — |
+| 文件 | 行数 | 字节 | 说明 |
+|---|---|---|---|
+| `ashmem.c` | 930 | 25,378 | 完整 ashmem 驱动（ioctl / mmap / 引用计数 / 回收） |
+| `uapi/ashmem.h` | 48 | 1,511 | UAPI ioctl 定义（`ASHMEM_SET_NAME` 等） |
+| `trace/ashmem.h` | 29 | 669 | tracepoint |
+| `ashmem.h` | 27 | 663 | 内部头 |
+| `Kconfig` | 13 | 314 | `CONFIG_ASHMEM` |
+| `Makefile` | 2 | 70 | `obj-$(CONFIG_ASHMEM) += ashmem.o` |
 
 ### `drivers/staging/Kconfig` (+3) / `Makefile` (+1)
 
@@ -338,8 +362,16 @@ dtb-$(CONFIG_ARCH_QCOM) += sm8550-dji-osmo-action5-pro-full.dtb
 
 ### `.gitignore` (+22)
 
-新增 AC5P 本地备份文件规则（`*.orig*` / `*.pre-*` / `*.bak*` / `*.rej`），
-并放行 `ac5p/patches/`（上游 `.gitignore:135` 有一条 `patches` 会整目录吞掉）。
+三件事：
+
+1. **放行 `ac5p/patches/`** —— 上游 `.gitignore:135` 有一条裸 `patches` 规则
+   （另有 `:132` 的 `patches-*`），会把整个目录吞掉。追加
+   `!ac5p/patches/` + `!ac5p/patches/**` 才能让 33 个补丁进仓库。
+2. **排除本地备份快照** —— `*.orig` / `*.orig-*` / `*.rej` / `*.bak` / `*.bak-*` / `*.pre-*`。
+   这些是移植过程中产生的编辑器备份（`.pre-rgbswap`、`.pre-xbgr`、`.bak-20261204` 等）。
+3. 规则刻意避开 `*.old` / `*.save` —— 上游有
+   `tools/verification/rvgen/tests/golden/test_bak_kunit/test_bak_kunit_kunit.c.old`
+   这样的真实文件，过宽的规则会误吞。
 
 ---
 
@@ -348,13 +380,13 @@ dtb-$(CONFIG_ARCH_QCOM) += sm8550-dji-osmo-action5-pro-full.dtb
 全部位于 `arch/arm64/boot/dts/qcom/`，`model = "DJI Osmo Action 5 Pro (QCS8550)"`，
 `compatible = "dji,osmo-action5-pro", "qcom,qcs8550", "qcom,sm8550"`。
 
-| 文件 | 行数 | 用途 |
-|---|---|---|
-| `sm8550-dji-osmo-action5-pro-full.dts` | 991 | **主 DT**，全部外设 |
-| `sm8550-dji-osmo-action5-pro-drm.dts` | 556 | 只含显示链路（调试面板/DSI 用） |
-| `sm8550-dji-osmo-action5-pro-npu.dts` | 898 | 只含 NPU / EVA |
-| `sm8550-dji-osmo-action5-pro-touch.dts` | 489 | 只含触摸 |
-| `sm8550-dji-osmo-action5-pro-wifi.dts` | 433 | 只含 WiFi |
+| 文件 | 行数 | 字节 | 用途 |
+|---|---|---|---|
+| `sm8550-dji-osmo-action5-pro-full.dts` | 991 | 20,932 | **主 DT**，全部外设 |
+| `sm8550-dji-osmo-action5-pro-npu.dts` | 898 | 18,520 | 只含 NPU / EVA |
+| `sm8550-dji-osmo-action5-pro-drm.dts` | 556 | 11,432 | 只含显示链路（调试面板/DSI 用） |
+| `sm8550-dji-osmo-action5-pro-touch.dts` | 489 | 10,198 | 只含触摸 |
+| `sm8550-dji-osmo-action5-pro-wifi.dts` | 433 | 9,059 | 只含 WiFi |
 
 ## 主 DT 中的外设清单
 
@@ -417,16 +449,42 @@ SD 卡节点有意保守配置（bringup 策略）：
 |---|---|
 | commit | `fcd6978bf4aedf883bd36b5fce85eb3262073821` |
 | `git describe` | `v3.3.1-81-gfcd6978b` |
+| commit 标题 | `manager: Update Material3 and migrate text fields` |
 | `KSU_VERSION` | 32761 |
-| 文件数 | 163 |
+| 文件数 | **163** |
 | 集成 | `CONFIG_KSU=y`（内建，非 `.ko`） |
 
-其中 `drivers/kernelsu/include/uapi` 原本是指向 `../../uapi` 的相对符号链接，
-也已实体化，否则仓库里会是一个坏链接。
+实体化与跟踪的细节（诚实记录）：
+
+| 项 | 情况 |
+|---|---|
+| `drivers/kernelsu` 原形态 | `lrwxrwxrwx -> /root/KernelSU/kernel`，git 只会存一个坏链接 |
+| 处理 | `cp -a` 成普通目录，163 个文件 |
+| `include/uapi` 原形态 | `-> ../../uapi` 相对符号链接，指向仓库外 |
+| 处理 | 一并实体化成 6 个真实头文件 |
+| 4 个编辑器文件 | `.clangd.example`、`.vscode/{c_cpp_properties.json,generate_compdb.py,tasks.json}` —— 上游 KernelSU **确实跟踪**它们，但内核 `.gitignore:13` 的 `.*` 规则会吞掉，因此用 `git add -f` 强制加入 |
+| 与上游 KernelSU 一致性 | `diff -r /root/KernelSU/kernel drivers/kernelsu` → **IDENTICAL** |
 
 ---
 
-# 四、校验方式
+# 四、`config-7.3.6-ac5p` 关键项（实测）
+
+```
+CONFIG_LOCALVERSION="-ShirasuAzusa-AC5P"
+CONFIG_CMDLINE="allow_mismatched_32bit_el0 clk_ignore_unused pd_ignore_unused vt.global_cursor_default=0 video=DSI-2:d androidboot.hardware=ac5p androidboot.selinux=permissive androidboot.serialno=AC5PMIKU0001 audit=0 printk.devkmsg=on loglevel=4"
+CONFIG_CMDLINE_FORCE=y
+CONFIG_KSU=y
+# CONFIG_KSU_DEBUG is not set
+# CONFIG_KSU_DISABLE_MANAGER is not set
+# CONFIG_KSU_DISABLE_POLICY is not set
+```
+
+`CONFIG_CMDLINE` 引号内为 **230 字节**。`CONFIG_CMDLINE_FORCE=y` **不可改**，
+原因见仓库根 [`README.md`](../README.md) 第六节。
+
+---
+
+# 五、校验方式
 
 ```bash
 # 1) 每个补丁在干净上游树上应干净应用
@@ -435,12 +493,13 @@ for p in /path/to/ac5p/patches/*.patch; do
     patch -p1 --dry-run < "$p" || echo "FAILED: $p"
 done
 
-# 2) 应用后与工作树比对（应无差异）
+# 2) 应用后与本仓库的已提交内容比对（应无差异）
 for p in /path/to/ac5p/patches/*.patch; do patch -p1 < "$p"; done
-diff -rq . /path/to/this/repo --exclude=.git
+git -C /path/to/repo archive HEAD | tar -x -C /tmp/repo-export
+LC_ALL=C diff -rq --no-dereference . /tmp/repo-export
 ```
 
-# 五、已知问题
+# 六、已知问题
 
 | 问题 | 说明 |
 |---|---|
@@ -448,3 +507,4 @@ diff -rq . /path/to/this/repo --exclude=.git
 | `as7341` 无主线驱动 | 光感不可用，除非自行移植 |
 | `*.orig-*` / `*.pre-*` 备份已从仓库排除 | 相应补丁已全部生成在 `patches/` |
 | `config-7.3.6-ac5p` 的 `CONFIG_INITRAMFS_SOURCE` 指向临时路径 | 编译前需自行修改或清空 |
+| 补丁只覆盖 33 个**修改**文件 | 10 个新增文件与 3 个新增目录不在补丁里，直接取自本仓库 |
