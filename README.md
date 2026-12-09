@@ -18,7 +18,7 @@
 | 目标设备 | DJI Osmo Action 5 Pro（QCS8550，无基带、无独立 GPU） |
 | 目标系统 | Android 12 / API 31，treble GSI，system-as-root |
 | Root | KernelSU `v3.3.1-81-gfcd6978b`，内建 `CONFIG_KSU=y` |
-| 仓库内容 | 96,315 个跟踪文件，96,213 个 blob + 102 个符号链接 |
+| 仓库内容 | 96,319 个跟踪条目：96,217 个 blob + 102 个符号链接，分布在 6,314 个 tree 里 |
 
 ---
 
