@@ -486,15 +486,28 @@ static snd_pcm_uframes_t q6apm_dai_pointer(struct snd_soc_component *component,
 		/* index is valid if frame_counter does not change while reading. */
 		do {
 			fc1 = READ_ONCE(prtd->pos_buffer->frame_counter);
+			smp_rmb();
 			index = READ_ONCE(prtd->pos_buffer->index);
+			smp_rmb();
 			fc2 = READ_ONCE(prtd->pos_buffer->frame_counter);
 		} while (fc1 != fc2 && --retries);
 
-		if (fc1 != fc2)
-			index = prtd->last_pos_index;
-		else
-			prtd->last_pos_index = index;
-
+		/*
+		 * `index` is always a value the DSP actually published, so even a
+		 * sample whose sequencer read raced is at worst one DSP update
+		 * stale.  The cached value, by contrast, can be arbitrarily old,
+		 * and it starts at zero: the original code kept the cache and
+		 * dropped the sample on every collision, so under CPU contention
+		 * the pointer stayed pinned at 0 for the whole stream and ALSA
+		 * reported an endless XRUN on each period.  That starved the
+		 * AudioReach graph, which reset the speaker amplifier on every
+		 * period and produced the static/diaphragm rattle.
+		 *
+		 * Report the sample unconditionally.  A backwards step is how a
+		 * wrap is reported, and snd_pcm_update_hw_ptr() advances the
+		 * boundary for it.
+		 */
+		prtd->last_pos_index = index;
 		ptr = bytes_to_frames(runtime, index);
 		return ptr;
 	}

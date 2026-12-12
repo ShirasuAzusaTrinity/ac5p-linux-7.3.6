@@ -643,7 +643,7 @@ static void aw8896_cold_start(struct aw8896 *aw8896)
 
 static void aw8896_smartpa_cfg(struct aw8896 *aw8896, bool flag)
 {
-    pr_info("%s, flag = %d\n", __func__, flag);
+    pr_debug("%s, flag = %d\n", __func__, flag);
 
     if(flag == true) {
         if(aw8896->init == 0) {
@@ -694,8 +694,8 @@ static int aw8896_volume_get(struct snd_kcontrol *kcontrol,struct snd_ctl_elem_v
     struct soc_mixer_control *mc = (struct soc_mixer_control*) kcontrol->private_value;
 
     aw8896_i2c_read(aw8896,AW8896_REG_DSPCFG,&value);
-    ucontrol->value.integer.value[0] = (value >> mc->shift)\
-                                   &(~AW8896_BIT_DSPCFG_VOL_MASK);
+    ucontrol->value.integer.value[0] = (value & AW8896_BIT_DSPCFG_VOL_MASK)
+                                   >> mc->shift;
     return 0;
 }
 
@@ -713,10 +713,20 @@ static int aw8896_volume_put(struct snd_kcontrol *kcontrol,struct snd_ctl_elem_v
         return -1;
     }
 
+    /* Remember the request even when it cannot be applied yet. */
+    aw8896->rx_volume = value;
+    aw8896->rx_volume_pending = false;
+
     //smartpa have clk
     aw8896_i2c_read(aw8896,AW8896_REG_SYSST,&reg_value);
     if(!(reg_value&AW8896_BIT_SYSST_PLLS)){
-        pr_err("%s: NO I2S CLK ,cat not write reg \n",__func__);
+        /*
+         * DSPCFG is not writable until the MI2S bit clock is running, so
+         * keep the value and let aw8896_flush_volume() program it from
+         * aw8896_startup() rather than discarding the user's setting.
+         */
+        aw8896->rx_volume_pending = true;
+        pr_debug("%s: no I2S clock, deferring volume %u\n", __func__, value);
         return 0;
     }
     //cal real value
@@ -826,16 +836,43 @@ static void aw8896_add_codec_controls(struct aw8896 *aw8896)
  * Digital Audio Interface
  *
  ******************************************************/
+/*
+ * Re-apply a gain that was requested while the bit clock was off.  Runs from
+ * .startup, i.e. only once the MI2S clock is actually running.
+ */
+static void aw8896_flush_volume(struct aw8896 *aw8896)
+{
+    struct snd_kcontrol *kcontrol;
+    struct snd_ctl_elem_value ucontrol;
+    int value = aw8896->rx_volume;
+
+    if (value < 0 || value > (AW8896_VOLUME_MAX - AW8896_VOLUME_MIN))
+        return;
+
+    kcontrol = snd_soc_card_get_kcontrol(aw8896->component->card,
+                                         "aw8896_rx_volume");
+    if (!kcontrol)
+        return;
+
+    memset(&ucontrol, 0, sizeof(ucontrol));
+    ucontrol.value.integer.value[0] = value;
+    aw8896_volume_put(kcontrol, &ucontrol);
+}
+
  static int aw8896_startup(struct snd_pcm_substream *substream,
     struct snd_soc_dai *dai)
 {
     struct snd_soc_component *codec = dai->component;
     struct aw8896 *aw8896 = snd_soc_component_get_drvdata(codec);
 
-    pr_info("%s: enter\n", __func__);
+    pr_debug("%s: enter\n", __func__);
     mutex_lock(&aw8896->lock);
     aw8896_run_pwd(aw8896, false);
     mutex_unlock(&aw8896->lock);
+
+    /* The bit clock is up now, so a deferred gain can reach the part. */
+    if (aw8896->rx_volume_pending)
+        aw8896_flush_volume(aw8896);
 
     return 0;
 }
@@ -845,7 +882,7 @@ static int aw8896_set_fmt(struct snd_soc_dai *dai, unsigned int fmt)
     //struct aw8896 *aw8896 = snd_soc_component_get_drvdata(dai->component);
     struct snd_soc_component *codec = dai->component;
 
-    pr_info("%s: fmt=0x%x\n", __func__, fmt);
+    pr_debug("%s: fmt=0x%x\n", __func__, fmt);
 
     /* Supported mode: regular I2S, slave, or PDM */
     switch (fmt & SND_SOC_DAIFMT_FORMAT_MASK) {
@@ -958,10 +995,25 @@ static int aw8896_mute(struct snd_soc_dai *dai, int mute, int stream)
     struct snd_soc_component *codec = dai->component;
     struct aw8896 *aw8896 = snd_soc_component_get_drvdata(codec);
 
-    pr_info("%s: mute state=%d\n", __func__, mute);
+    pr_debug("%s: mute state=%d\n", __func__, mute);
 
     if (!(aw8896->flags & AW8896_FLAG_DSP_START_ON_MUTE))
         return 0;
+
+    /*
+     * The playback path calls digital_mute(0) once per ALSA period.  The
+     * original code unconditionally ran aw8896_smartpa_cfg(true) on every
+     * call, which re-ran aw8896_start() and rewrote the DSP configuration
+     * registers ~45 times per second while audio was playing.  That is
+     * audible as diaphragm rattle/static, so only (re)start the amplifier
+     * when the stream state actually changes.
+     */
+    if (!mute) {
+        if (stream == SNDRV_PCM_STREAM_PLAYBACK && aw8896->pstream)
+            return 0;
+        if (stream == SNDRV_PCM_STREAM_CAPTURE && aw8896->cstream)
+            return 0;
+    }
 
     if (mute) {
         /* stop DSP only when both playback and capture streams

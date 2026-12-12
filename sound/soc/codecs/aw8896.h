@@ -127,6 +127,15 @@ struct aw8896 {
 	unsigned int chipid;
 	unsigned int init;
 	unsigned int spk_rcv_mode;
+
+	/*
+	 * Gain requested through aw8896_rx_volume while the MI2S bit clock was
+	 * off.  The part feeds its PLL from that clock, so DSPCFG is not
+	 * writable yet; remember the request and program it from
+	 * aw8896_startup() once the clock is running.
+	 */
+	int rx_volume;
+	bool rx_volume_pending;
 };
 
 struct aw8896_container {
