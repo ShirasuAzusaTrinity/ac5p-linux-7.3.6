@@ -98,6 +98,9 @@ enum aw8896_dsp_cfg_state {
 };
 
 struct aw8896 {
+	/* AC5P: set when the DSP never latched its watchdog. Blocks the
+	 * per-prepare cold start retry storm until an explicit reset. */
+	bool dsp_bringup_failed;
 	struct i2c_client *i2c;
 	struct snd_soc_component *component;
 	struct mutex lock;

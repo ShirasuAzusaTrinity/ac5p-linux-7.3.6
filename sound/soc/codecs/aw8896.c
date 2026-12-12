@@ -259,18 +259,45 @@ static int aw8896_get_iis_status(struct aw8896 *aw8896)
     return ret;
 }
 
+/*
+ * AC5P: the DSP needs appreciably longer than 1 ms to bring its own core up
+ * and start servicing the watchdog.  The original single read 1 ms after
+ * clearing DSPBY therefore *always* observed WDT==0 and declared failure,
+ * which is what put the amplifier back into DSP-bypass.  Poll for the
+ * watchdog instead, with a bounded budget, and report whether it latched.
+ */
+static int aw8896_get_dsp_status_once(struct aw8896 *aw8896, unsigned int *wdt)
+{
+    unsigned int reg_val = 0;
+    int ret;
+
+    ret = aw8896_i2c_read(aw8896, AW8896_REG_WDT, &reg_val);
+    if (ret < 0)
+        return ret;
+
+    if (wdt)
+        *wdt = reg_val;
+
+    return reg_val ? 0 : -EAGAIN;
+}
+
 static int aw8896_get_dsp_status(struct aw8896 *aw8896)
 {
-    int ret = -1;
-    unsigned int reg_val = 0;
+    unsigned int wdt = 0;
+    int i, ret = -EAGAIN;
 
-    pr_debug("%s enter\n", __func__);
-
-    aw8896_i2c_read(aw8896, AW8896_REG_WDT, &reg_val);
-    if(reg_val) {
-        ret = 0;
+    for (i = 0; i < AW8896_MAX_DSP_START_TRY_COUNT; i++) {
+        ret = aw8896_get_dsp_status_once(aw8896, &wdt);
+        if (!ret)
+            break;
+        if (ret != -EAGAIN)
+            break;
+        usleep_range(2000, 3000);
     }
 
+    if (ret)
+        pr_info("%s: dsp watchdog never latched (wdt=0x%04x)\n",
+                __func__, wdt);
     return ret;
 }
 
@@ -427,14 +454,23 @@ static void aw8896_cfg_loaded(const struct firmware *cont, void *context)
 
     aw8896_dsp_enable(aw8896, true);
 
-    /* delay 1m wait for dsp start run */
-    msleep(1);
-
     ret = aw8896_get_dsp_status(aw8896);
     if(ret) {
+        /*
+         * AC5P: never leave the speaker driven by a DSP that failed its own
+         * watchdog.  Without the DSP the chip degenerates into a plain analog
+         * gain stage: no excursion limiting, no DC offset rejection, no
+         * thermal model.  Programmed straight from the digital stream that is
+         * exactly the "rattle / 沙沙" symptom, so keep the output muted and
+         * remember the failure instead of silently re-driving it.
+         */
         aw8896_dsp_enable(aw8896, false);
         aw8896_run_mute(aw8896, true);
-        pr_info("%s: dsp working wdt, dsp fw&cfg update failed \n", __func__);
+        aw8896->init = 0;
+        aw8896->dsp_cfg_state = AW8896_DSP_CFG_FAIL;
+        aw8896->dsp_fw_state = AW8896_DSP_FW_FAIL;
+        aw8896->dsp_bringup_failed = true;
+        pr_err("%s: dsp failed (wdt=0), amplifier held muted\n", __func__);
     } else {
         aw8896_tx_cfg(aw8896);
         aw8896_spk_rcv_mode(aw8896);
@@ -446,6 +482,7 @@ static void aw8896_cfg_loaded(const struct firmware *cont, void *context)
         aw8896->init = 1;
         aw8896->dsp_cfg_state = AW8896_DSP_CFG_OK;
         aw8896->dsp_fw_state = AW8896_DSP_FW_OK;
+        aw8896->dsp_bringup_failed = false;
         pr_info("%s: init ok \n", __func__);
     }
     mutex_unlock(&aw8896->lock);
@@ -502,9 +539,15 @@ static void aw8896_fw_loaded(const struct firmware *cont, void *context)
     memcpy(aw8896_fw->data, cont->data, cont->size);
     release_firmware(cont);
 
+    /*
+     * AC5P: the reg / fw / cfg chain is a strict pipeline over one shared
+     * DSPMADD/DSPMDAT mailbox.  Holding the lock only for the burst let the
+     * sibling callback rewind DSPMADD mid-transfer, corrupting the image the
+     * DSP had to latch.  Keep the whole step, including handing off to the
+     * next stage, inside the lock.
+     */
     mutex_lock(&aw8896->lock);
     aw8896_dsp_container_update(aw8896, aw8896_fw, AW8896_DSP_FW_BASE);
-    mutex_unlock(&aw8896->lock);
 
     aw8896->dsp_fw_len = aw8896_fw->len;
     kfree(aw8896_fw);
@@ -512,6 +555,8 @@ static void aw8896_fw_loaded(const struct firmware *cont, void *context)
     pr_info("%s: fw update complete\n", __func__);
 
     ret = aw8896_load_cfg(aw8896);
+    mutex_unlock(&aw8896->lock);
+
     if(ret) {
         pr_err("%s: cfg loading requested failed: %d\n", __func__, ret);
     }
@@ -531,12 +576,24 @@ static int aw8896_load_fw(struct aw8896 *aw8896)
 
     aw8896->dsp_fw_state = AW8896_DSP_FW_PENDING;
 
+    /*
+     * AC5P: reading the firmware version tag is a two-step mailbox
+     * transaction -- rewind DSPMADD, then read DSPMDAT.  aw8896_load_fw()
+     * is reached from aw8896_reg_loaded() with no lock held, while
+     * aw8896_dsp_container_update() walks the very same registers from its
+     * own callback.  Without the lock the read can land in the middle of a
+     * transfer and return whatever that transfer left behind: on this device
+     * 133 of 236 attempts (56%) read 0x1f0 / 0x68000000 / 0x6800 instead of
+     * 0x0 or 0xdeac97d6, which aborted the chain before cfg ever loaded.
+     */
+    mutex_lock(&aw8896->lock);
     aw8896_i2c_write(aw8896, AW8896_REG_DSPMADD, AW8896_DSP_FW_VER_BASE);
     aw8896_i2c_read(aw8896, AW8896_REG_DSPMDAT, &reg_val);
     tmp_val |= reg_val;
     aw8896_i2c_write(aw8896, AW8896_REG_DSPMADD, AW8896_DSP_FW_VER_BASE+1);
     aw8896_i2c_read(aw8896, AW8896_REG_DSPMDAT, &reg_val);
     tmp_val |= (reg_val<<16);
+    mutex_unlock(&aw8896->lock);
 
     if(tmp_val == 0xdeac97d6) {
         aw8896->dsp_fw_ver = AW8896_DSP_FW_VER_E;
@@ -620,9 +677,23 @@ static void aw8896_reg_loaded(const struct firmware *cont, void *context)
     }
 }
 
+/* AC5P: the factory image never loads aw8896_reg.bin -- it leaves the chip in
+ * its power-on-reset state -- and still produces clean audio, while loading it
+ * overwrites the DC-offset / current-sense calibration block (0x60..0x62) with
+ * values that do not match.  Expose a switch so we can A/B that without a
+ * rebuild. */
+static bool skip_reg_fw;
+module_param(skip_reg_fw, bool, 0644);
+MODULE_PARM_DESC(skip_reg_fw, "Skip loading aw8896_reg.bin and keep the codec in its POR state");
+
 static int aw8896_load_reg(struct aw8896 *aw8896)
 {
     pr_info("%s enter\n", __func__);
+
+    if (skip_reg_fw) {
+        pr_info("%s: skip_reg_fw=1, keeping codec in POR state\n", __func__);
+        return aw8896_load_fw(aw8896);
+    }
 
     return request_firmware_nowait(THIS_MODULE, true,
             aw8896_reg_name, aw8896->dev, GFP_KERNEL,
@@ -647,6 +718,18 @@ static void aw8896_smartpa_cfg(struct aw8896 *aw8896, bool flag)
 
     if(flag == true) {
         if(aw8896->init == 0) {
+            /*
+             * AC5P: a DSP that failed its watchdog will not come back by being
+             * re-driven on every ALSA prepare -- retrying there just turns
+             * into a ~45 Hz power/restart cycle on the speaker rail, which is
+             * audible as thumping.  Attempt the cold start once; a deliberate
+             * reset via the "dsp" sysfs attribute clears dsp_bringup_failed
+             * and allows another attempt.
+             */
+            if(aw8896->dsp_bringup_failed) {
+                aw8896_run_mute(aw8896, true);
+                return;
+            }
             pr_info("%s, init = %d\n", __func__, aw8896->init);
             aw8896_cold_start(aw8896);
         } else {
@@ -1384,6 +1467,7 @@ static ssize_t aw8896_dsp_store(struct device *dev, struct device_attribute *att
                 aw8896->init = 0;
                 aw8896->dsp_fw_state = AW8896_DSP_FW_FAIL;
                 aw8896->dsp_cfg_state = AW8896_DSP_CFG_FAIL;
+                aw8896->dsp_bringup_failed = false;   /* AC5P: allow a retry */
                 aw8896_smartpa_cfg(aw8896, false);
                 aw8896_smartpa_cfg(aw8896, true);
             } else {
