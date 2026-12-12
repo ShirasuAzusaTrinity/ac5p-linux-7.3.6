@@ -536,6 +536,18 @@
 		spi-max-frequency = <9600000>;
 		interrupt-parent = <&tlmm>;
 		interrupts = <84 IRQ_TYPE_EDGE_RISING>;
+		interrupt-names = "INT1";
+		/*
+		 * Stock SSC registry (icm4x6xx_0_platform.config) reports
+		 * orient = x:-x, y:-y, z:+z, so the chip is mounted rotated
+		 * 180 degrees about Z. Without this the framework applies the
+		 * identity matrix and reports X/Y inverted.
+		 */
+		mount-matrix = "-1", "0", "0",
+			       "0", "-1", "0",
+			       "0", "0", "1";
+		pinctrl-names = "default";
+		pinctrl-0 = <&imu_int_default>;
 		vdd-supply = <&vreg_l1b>;
 		vddio-supply = <&vreg_l1b>;
 	};
@@ -559,6 +571,18 @@
 };
 
 &tlmm {
+	/*
+	 * ICM-42688 INT1 is a push-pull, active-high output. gpio84 is only
+	 * an input here: no drive-strength, and a pull-down keeps the line
+	 * defined while the chip is still in reset instead of floating into
+	 * spurious edges.
+	 */
+	imu_int_default: imu-int-default-state {
+		pins = "gpio84";
+		function = "gpio";
+		bias-pull-down;
+	};
+
 	ts2_active: ts2-active-state {
 		rst-pins {
 			pins = "gpio73";
