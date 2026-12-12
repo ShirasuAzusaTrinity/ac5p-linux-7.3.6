@@ -548,8 +548,17 @@
 			       "0", "0", "1";
 		pinctrl-names = "default";
 		pinctrl-0 = <&imu_int_default>;
+		/*
+		 * vdd and vddio are the same PMIC rail on this board. Naming it
+		 * twice makes the driver take a second handle on it and drive
+		 * regulator_enable()/regulator_disable() through that handle
+		 * independently of the vdd one, which is what the regulator core
+		 * objects to at teardown (WARN_ON(regulator->enable_count) in
+		 * _regulator_put). vddio is left unset so the driver falls back to
+		 * the dummy regulator; vdd is already held on for the whole
+		 * lifetime of the device by devm_regulator_get_enable().
+		 */
 		vdd-supply = <&vreg_l1b>;
-		vddio-supply = <&vreg_l1b>;
 	};
 };
 
