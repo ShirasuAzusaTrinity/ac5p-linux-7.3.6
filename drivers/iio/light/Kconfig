@@ -136,6 +136,17 @@ config APDS9999
 	  To compile this driver as a module, choose M here: the
 	  module will be called apds9999.
 
+config AS7341
+	tristate "AMS AS7341 11-channel spectral sensor"
+	depends on I2C
+	select REGMAP_I2C
+	help
+	  Say Y here if you want to build a driver for the AMS AS7341
+	  11-channel spectral (color) sensor.
+
+	  To compile this driver as a module, choose M here: the
+	  module will be called as7341.
+
 config AS73211
 	tristate "AMS AS73211 XYZ color sensor and AMS AS7331 UV sensor"
 	depends on I2C

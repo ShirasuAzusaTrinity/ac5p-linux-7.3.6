@@ -518,10 +518,38 @@ static int inv_icm42600_setup(struct inv_icm42600_state *st,
 	ret = regmap_read(st->map, INV_ICM42600_REG_WHOAMI, &val);
 	if (ret)
 		return ret;
+
+	/*
+	 * AC5P: the vendor DT (stock 5.15.123-ab534) never discloses which
+	 * ICM-4x6xx die is populated - its SSC registry only carries the family
+	 * name "icm4x6xx_0" and no sns_icm4x6xx*.so exists on the ADSP
+	 * partition. Rather than fail the probe on a wrong compatible guess
+	 * (which would leave the device with no IMU at all), adopt whatever
+	 * part the silicon actually reports as long as it is a known member of
+	 * the family. The value is logged so the DTS compatible can be pinned
+	 * down permanently afterwards.
+	 */
+	dev_info(dev, "WHOAMI %#02x, DTS compatible implies %#02x (%s)\n",
+		 val, hw->whoami, hw->name);
 	if (val != hw->whoami) {
-		dev_err(dev, "invalid whoami %#02x expected %#02x (%s)\n",
-			val, hw->whoami, hw->name);
-		return -ENODEV;
+		int i;
+
+		for (i = INV_CHIP_INVALID + 1; i < INV_CHIP_NB; i++) {
+			if (inv_icm42600_hw[i].whoami != val)
+				continue;
+			dev_warn(dev,
+				 "WHOAMI %#02x is %s, not %s as the compatible claims; adopting %s\n",
+				 val, inv_icm42600_hw[i].name, hw->name,
+				 inv_icm42600_hw[i].name);
+			st->chip = i;
+			hw = &inv_icm42600_hw[i];
+			break;
+		}
+		if (i == INV_CHIP_NB) {
+			dev_err(dev, "invalid whoami %#02x expected %#02x (%s)\n",
+				val, hw->whoami, hw->name);
+			return -ENODEV;
+		}
 	}
 	st->name = hw->name;
 
@@ -691,9 +719,13 @@ static int inv_icm42600_enable_regulator_vddio(struct inv_icm42600_state *st)
 {
 	int ret;
 
+	if (st->vddio_enabled)
+		return 0;
+
 	ret = regulator_enable(st->vddio_supply);
 	if (ret)
 		return ret;
+	st->vddio_enabled = true;
 
 	/* wait a little for supply ramp */
 	usleep_range(3000, 4000);
@@ -701,15 +733,12 @@ static int inv_icm42600_enable_regulator_vddio(struct inv_icm42600_state *st)
 	return 0;
 }
 
-static void inv_icm42600_disable_vddio_reg(void *_data)
+static void inv_icm42600_disable_vddio_reg(void *data)
 {
-	struct inv_icm42600_state *st = _data;
-	struct device *dev = regmap_get_device(st->map);
+	struct inv_icm42600_state *st = data;
 
-	if (pm_runtime_status_suspended(dev))
-		return;
-
-	regulator_disable(st->vddio_supply);
+	if (st->vddio_enabled && !regulator_disable(st->vddio_supply))
+		st->vddio_enabled = false;
 }
 
 int inv_icm42600_core_probe(struct regmap *regmap, int chip,
@@ -867,7 +896,7 @@ static int inv_icm42600_suspend(struct device *dev)
 
 	/* disable vddio regulator if chip is sleeping */
 	if (!wakeup)
-		regulator_disable(st->vddio_supply);
+		inv_icm42600_disable_vddio_reg(st);
 
 	return 0;
 }
@@ -943,7 +972,7 @@ static int inv_icm42600_runtime_suspend(struct device *dev)
 	if (ret)
 		return ret;
 
-	regulator_disable(st->vddio_supply);
+	inv_icm42600_disable_vddio_reg(st);
 
 	return 0;
 }

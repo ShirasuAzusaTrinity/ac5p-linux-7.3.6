@@ -18,6 +18,7 @@
 #include <linux/init.h>
 #include <linux/kernel.h>
 #include <linux/personality.h>
+#include <linux/of.h>		/* AC5P: for of_find_node_by_path() */
 #include <linux/preempt.h>
 #include <linux/printk.h>
 #include <linux/seq_file.h>
@@ -280,6 +281,58 @@ static int c_show(struct seq_file *m, void *v)
 	seq_printf(m, "CPU variant\t: 0x%x\n", MIDR_VARIANT(midr));
 	seq_printf(m, "CPU part\t: 0x%03x\n", MIDR_PARTNUM(midr));
 	seq_printf(m, "CPU revision\t: %d\n\n", MIDR_REVISION(midr));
+
+	/* AC5P_HARDWARE_LINE: /proc/cpuinfo 补齐 Hardware / Model 行
+	 *
+	 * arm64 上游内核不输出这两个字段（只有 32 位 ARM 才输出），
+	 * 导致 UotanToolbox / 图吧工具箱等工具把「平台」读成空值。
+	 *
+	 * Hardware 取 device-tree compatible 列表里 "qcom,xxx" 那一项，
+	 * 去掉 "qcom," 前缀并转大写 -> "QCS8550"。
+	 */
+	{
+		struct device_node *root = of_find_node_by_path("/");
+		const char *mdl = NULL;
+		char hwbuf[32];
+		int hwn = 0;
+
+		if (root)
+			of_property_read_string(root, "model", &mdl);
+
+		if (root) {
+			int plen = 0, off = 0;
+			const char *prop = of_get_property(root, "compatible", &plen);
+
+			while (prop && off < plen) {
+				const char *c = prop + off;
+				int clen = strlen(c);
+
+				if (clen > 5 && !strncmp(c, "qcom,", 5)) {
+					const char *v = c + 5;
+					int n = 0;
+
+					while (v[n] && n < (int)sizeof(hwbuf) - 1) {
+						char ch = v[n];
+						if (ch >= 'a' && ch <= 'z')
+							ch = ch - 'a' + 'A';
+						hwbuf[n] = ch;
+						n++;
+					}
+					hwbuf[n] = 0;
+					hwn = n;
+					break;
+				}
+				off += clen + 1;
+			}
+		}
+
+		if (hwn == 0)
+			strscpy(hwbuf, "QCS8550", sizeof(hwbuf));
+
+		seq_printf(m, "Hardware\t: %s\n", hwbuf);
+		seq_printf(m, "Model\t\t: %s\n", mdl ? mdl : "AC5P");
+		seq_puts(m, "\n");
+	}
 
 	return 0;
 }

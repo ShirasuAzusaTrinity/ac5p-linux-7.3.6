@@ -19,6 +19,7 @@
 	aliases {
 		serial0 = &uart7;
 		mmc0 = &sdhc_2;
+		rtc1 = &board_rtc;
 	};
 
 	chosen {
@@ -142,6 +143,30 @@
 		gpu_micro_code_mem: gpu-micro-code-region@9b09a000 {
 			reg = <0x0 0x9b09a000 0x0 0x00002000>;
 			no-map;
+		};
+
+		/*
+		 * AC5P: fastrpc ADSP remote heap (== stock adsp_heap_region).
+		 *
+		 * Stock 5.15 had a dynamic shared-dma-pool named adsp_heap_region
+		 * consumed by qcom,msm-adsprpc-mem; mainline reads the same region
+		 * through the fastrpc node's memory-region phandle. Same upstream
+		 * shape as sm8250.dtsi's adsp_rpc_remote_heap_mem: reusable CMA with
+		 * alloc-ranges, so the base is assigned at boot instead of being
+		 * hardcoded (XBL keeps carve-outs Linux is not told about).
+		 *
+		 * fastrpc needs it for two things:
+		 *  - cctx->remote_heap_addr/size, read by
+		 *    fastrpc_init_create_static_process() (otherwise -ENOMEM);
+		 *  - a coherent pool on the rpmsg device, so the per-invoke
+		 *    dma_alloc_coherent() under a 32-bit mask cannot fail.
+		 */
+		adsp_fastrpc_heap: adsp-fastrpc-heap {
+			compatible = "shared-dma-pool";
+			alloc-ranges = <0x0 0x80000000 0x0 0x80000000>;
+			reusable;
+			alignment = <0x0 0x400000>;
+			size = <0x0 0x00800000>;
 		};
 
 		spss-region@9b100000 {
@@ -286,6 +311,25 @@
 	regulators-0 {
 		compatible = "qcom,pm8550-rpmh-regulators";
 		qcom,pmic-id = "b";
+
+		/* sensor_vddio = stock pm_humu_l1 = ldob1, fixed 1.8 V.
+		 * Stock DT: regulator-min/max-microvolt = <0x1b7740>, init-mode HPM.
+		 * Needed by the IMU (ICM-4x6xx) VDDIO rail: without it the ESD
+		 * diodes clamp SDA to ground and the bus reads all-zero.
+		 */
+		vreg_l1b: ldo1 {
+			regulator-name = "ldob1";
+			regulator-min-microvolt = <1800000>;
+			regulator-max-microvolt = <1800000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+			/*
+			 * Three consumers now depend on this rail (IMU, barometer,
+			 * spectral sensor) and it is the stock sensor_vddio. Keep it
+			 * always-on exactly as the vendor DT does, otherwise a runtime
+			 * PM idle of any one sensor would drag the others down.
+			 */
+			regulator-always-on;
+		};
 
 		vreg_l5b: ldo5 {
 			regulator-name = "ldob5";
@@ -470,6 +514,33 @@
 	status = "okay";
 };
 
+/*
+ * QUP2 SE3 (0x88c000) -> AP-side spi11.
+ * Pins: gpio68 MISO, gpio69 MOSI, gpio70 CLK, gpio71 CS (qup2_se3).
+ *
+ * Why SPI and not I2C: the stock SSC registry entry for this board
+ * (persist/sensors/registry/icm4x6xx_0_platform.config) reads
+ *   bus_type=1 (SPI), bus_instance=3, max_bus_speed_khz=9600,
+ *   dri_irq_num=84, irq_is_chip_pin=1, vddio=/pmic/client/sensor_vddio
+ * and the bootloader/QUP firmware really does leave SE3 programmed as SPI,
+ * which is observable as:
+ *   geni_i2c 88c000.i2c: error -ENXIO: Invalid proto 1
+ * Therefore the IMU has to be driven over GENI SPI, not GENI I2C.
+ */
+&spi11 {
+	status = "okay";
+
+	accel@0 {
+		compatible = "invensense,icm42688";
+		reg = <0>;
+		spi-max-frequency = <9600000>;
+		interrupt-parent = <&tlmm>;
+		interrupts = <84 IRQ_TYPE_EDGE_RISING>;
+		vdd-supply = <&vreg_l1b>;
+		vddio-supply = <&vreg_l1b>;
+	};
+};
+
 &i2c10 {
 	clock-frequency = <400000>;
 	status = "okay";
@@ -576,6 +647,23 @@
 	firmware-name = "qcom/sm8550/dji/cdsp.mdt",
 			"qcom/sm8550/dji/cdsp_dtb.mdt";
 	status = "okay";
+};
+
+/*
+ * AC5P: sensors PD wiring.
+ *
+ * fastrpc_adsp is labelled in sm8550.dtsi. Two things are needed for the
+ * ADSP sensors PD (msm/adsp/sensor_pd) to become usable from Linux:
+ *  - memory-region: the fastrpc remote heap, without which
+ *    fastrpc_init_create_static_process() returns -ENOMEM.
+ *  - qcom,fastrpc-adsp-sensors-pdr: makes the driver call pdr_add_lookup()
+ *    for tms/servreg + msm/adsp/sensor_pd. Without it the driver never
+ *    subscribes and pdr_indication_cb() silently drops every ADSP
+ *    indication for that service path.
+ */
+&fastrpc_adsp {
+	memory-region = <&adsp_fastrpc_heap>;
+	qcom,fastrpc-adsp-sensors-pdr;
 };
 
 /* Hexagon ADSP + FastRPC (/dev/fastrpc-adsp) + PMIC GLINK (Battery) */
@@ -816,6 +904,7 @@
 	touchscreen@38 {
 		compatible = "focaltech,ft5426";
 		reg = <0x38>;
+		status = "disabled"; /* AC5P r15: front 342x342 touch off */
 		interrupt-parent = <&tlmm>;
 		interrupts = <28 IRQ_TYPE_EDGE_FALLING>;
 		reset-gpios = <&tlmm 72 GPIO_ACTIVE_LOW>;
@@ -836,6 +925,44 @@
 /* SM8550 AudioReach + On-chip LPASS 4-Mic DMIC Array (DMIC0/1/2/3 on LPI GPIO 6/7/8/9) */
 &lpass_tlmm {
 	status = "okay";
+
+	speaker_i2s0: speaker-i2s0-state {
+		clk-pins {
+			pins = "gpio0";
+			function = "i2s0_clk";
+			drive-strength = <2>;
+			bias-disable;
+		};
+
+		ws-pins {
+			pins = "gpio1";
+			function = "i2s0_ws";
+			drive-strength = <2>;
+			bias-disable;
+		};
+
+		data-pins {
+			pins = "gpio2", "gpio3";
+			function = "i2s0_data";
+			drive-strength = <2>;
+			bias-disable;
+		};
+	};
+};
+
+&q6apmbedai {
+	#address-cells = <1>;
+	#size-cells = <0>;
+	pinctrl-names = "default";
+	pinctrl-0 = <&speaker_i2s0>;
+
+	dai@16 {
+		reg = <QUATERNARY_MI2S_RX>;
+		/* The firmware topology configures this DAI on MI2S interface 0. */
+		clocks = <&q6prmcc LPASS_CLK_ID_PRI_MI2S_IBIT LPASS_CLK_ATTRIBUTE_COUPLE_NO>,
+			 <&q6prmcc LPASS_CLK_ID_MCLK_1 LPASS_CLK_ATTRIBUTE_COUPLE_NO>;
+		clock-names = "bclk", "mclk";
+	};
 };
 
 &lpass_vamacro {
@@ -847,6 +974,10 @@
 };
 
 &lpass_txmacro {
+	status = "okay";
+};
+
+&lpass_rxmacro {
 	status = "okay";
 };
 
@@ -894,6 +1025,23 @@
 				sound-dai = <&q6apm>;
 			};
 		};
+
+		/* The AudioReach topology exposes the speaker backend as DAI 22. */
+		speaker-playback-dai-link {
+			link-name = "Speaker Playback";
+
+			cpu {
+				sound-dai = <&q6apmbedai QUATERNARY_MI2S_RX>;
+			};
+
+			codec {
+				sound-dai = <&smartpa>;
+			};
+
+			platform {
+				sound-dai = <&q6apm>;
+			};
+		};
 	};
 };
 
@@ -903,12 +1051,12 @@
  *       so they are NOT duplicated here.
  * ========================================================================= */
 
-/* 1. External RTC: NXP PCF85063A on I2C3 (0xa8c000, GPIO 40/41), IRQ GPIO 32 (rtc-pcf85063.ko) */
+/* 1. External RTC: NXP PCF85063A on I2C3 (0xa8c000, GPIO 40/41), IRQ GPIO 32 */
 &i2c3 {
 	clock-frequency = <400000>;
 	status = "okay";
 
-	rtc@51 {
+	board_rtc: rtc@51 {
 		compatible = "nxp,pcf85063a";
 		reg = <0x51>;
 		interrupt-parent = <&tlmm>;
@@ -921,24 +1069,51 @@
 &i2c_hub_0 {
 	status = "okay";
 
+	/*
+	 * ST LPS28DFW barometer / depth sensor.
+	 *
+	 * Stock DT (evidence/stock-hw-dump-20261203/stock-live.dtb):
+	 *   compatible = "st,lps28dfw"
+	 *   reg = <0x5c>
+	 *   gpio-irq = <&tlmm 71 0>;  interrupts = <71 4>;
+	 *   press-sensor-supply = <&pm_humu_l1>   (ldob1, 1.8 V)
+	 *   press-sensor-load-current = <30000>;  min/max = <1800000>
+	 *
+	 * Only "st,lps22df" has an upstream of_match (st_pressure_i2c.c) with
+	 * .wai = 0xb4, so it stays first: the driver probes WHO_AM_I at
+	 * ST_SENSORS_DEFAULT_WAI_ADDRESS and rejects anything else. The vendor
+	 * name is kept as the secondary compatible purely as documentation.
+	 *
+	 * vdd/vddio are the property names st_sensors_core.c actually looks for
+	 * (`static const char * const regulator_names[] = { "vdd", "vddio" };`).
+	 */
 	pressure@5c {
-		compatible = "st,lps28dfw", "st,lps22df";
+		compatible = "st,lps22df", "st,lps28dfw";
 		reg = <0x5c>;
 		interrupt-parent = <&tlmm>;
 		interrupts = <71 IRQ_TYPE_LEVEL_HIGH>;
-		vdd-supply = <&vreg_l12b>;
-		vddio-supply = <&vreg_l12b>;
+		vdd-supply = <&vreg_l1b>;
+		vddio-supply = <&vreg_l1b>;
 	};
 };
 
 /* 3. 10-ch Spectral Sensor: AMS AS7341 on I2C Hub 2 (0x988000), addr 0x39, IRQ GPIO 24 */
 &i2c_hub_2 {
+	/*
+	 * AMS AS7341 11-channel spectral sensor.
+	 *
+	 * Stock DT: reg = <0x39> (the node is *named* as7341@1c, a stale
+	 * label), gpio-irq = <&tlmm 24 0>, rgb-sensor-supply = <&pm_humu_l1>
+	 * (ldob1, 1.8 V), rgb-sensor-load-current = <30000>.
+	 *
+	 * Note stock has NO "interrupts" property - the vendor camera.ko polls.
+	 * The IIO driver written for this port polls AVALID in STATUS2 the same
+	 * way, so no interrupt is declared here either.
+	 */
 	light-sensor@39 {
 		compatible = "ams,as7341";
 		reg = <0x39>;
-		interrupt-parent = <&tlmm>;
-		interrupts = <24 IRQ_TYPE_EDGE_FALLING>;
-		vdd-supply = <&vreg_l12b>;
+		vdd-supply = <&vreg_l1b>;
 	};
 };
 
@@ -946,8 +1121,9 @@
  *    Sound card node is intentionally untouched until AudioReach RX topology is ready,
  *    preserving existing 4-Mic DMIC capture with zero regression. */
 &i2c_hub_3 {
-	smartpa@34 {
-		compatible = "awinic,aw8896";
+	smartpa: smartpa@34 {
+		compatible = "awinic,aw8896_smartpa";
+		#sound-dai-cells = <0>;
 		reg = <0x34>;
 		reset-gpios = <&tlmm 108 GPIO_ACTIVE_HIGH>;
 	};
@@ -988,4 +1164,24 @@
 		bias-pull-down;
 		output-low;
 	};
+};
+
+/*
+ * AC5P r16: UFS must be enabled in the DTS source.
+ *
+ * History: the deployable dtb used until r14 was produced by binary-patching
+ * status="okay" into ufshc@1d84000 and phy@1d80000 *after* compilation. The
+ * source never had this override, so any clean `make dtbs` silently dropped it
+ * and the initramfs trampoline died with
+ *   "root_mount_failed (detail=system_b unresolved err=No such file or directory)"
+ * because system_b lives on UFS (sda8) and the controller was never probed.
+ *
+ * Keep these here so every rebuild boots.
+ */
+&ufs_mem_hc {
+	status = "okay";
+};
+
+&ufs_mem_phy {
+	status = "okay";
 };

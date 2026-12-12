@@ -728,6 +728,12 @@ config SND_SOC_AW87390
 	  sound quality, which is a new high efficiency, low
 	  noise, constant large volume, 6th Smart K audio amplifier.
 
+config SND_SOC_AW8896
+	tristate "Awinic AW8896 Smart PA"
+	depends on I2C
+	help
+	  Enable the AW8896 speaker amplifier codec.
+
 config SND_SOC_AW88399_LIB
 	tristate
 	select SND_SOC_AW88395_LIB

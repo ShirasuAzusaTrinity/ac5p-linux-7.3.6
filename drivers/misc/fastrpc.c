@@ -27,6 +27,16 @@
 #include <linux/bitops.h>
 #include <linux/compiler.h>
 #include <linux/iopoll.h>
+/* AC5P: PDR subscription for the ADSP sensors PD */
+#if IS_REACHABLE(CONFIG_QCOM_PDR_HELPERS)
+#include <linux/soc/qcom/pdr.h>
+#define AC5P_HAVE_PDR 1
+#endif
+/*
+ * AC5P: also register the legacy /dev/adsprpc-smd (and cdsp/mdsp/sdsp) node
+ * names, because the vendor userspace (libadsprpc.so) opens them by name.
+ */
+#define AC5P_LEGACY_DEVNAME 1
 
 #define ADSP_DOMAIN_ID (0)
 #define MDSP_DOMAIN_ID (1)
@@ -320,6 +330,11 @@ struct fastrpc_channel_ctx {
 	u32 dsp_attributes[FASTRPC_MAX_DSP_ATTRIBUTES];
 	struct fastrpc_device *secure_fdevice;
 	struct fastrpc_device *fdevice;
+#ifdef AC5P_LEGACY_DEVNAME
+	/* AC5P: /dev/adsprpc-smd style alias node (vendor userspace ABI) */
+	struct fastrpc_device *legacy_fdevice;
+	struct fastrpc_device *legacy_secure_fdevice;
+#endif
 	struct list_head invoke_interrupted_mmaps;
 	bool secure;
 	bool unsigned_support;
@@ -328,6 +343,12 @@ struct fastrpc_channel_ctx {
 	atomic_t ctx_seq;
 	u64 dma_mask;
 	const struct fastrpc_soc_data *soc_data;
+#ifdef AC5P_HAVE_PDR
+	/* AC5P: sensors PD (msm/adsp/sensor_pd) locator */
+	struct pdr_handle *pdr;
+	struct pdr_service *sensors_pds;
+	bool sensors_pd_up;
+#endif
 };
 
 struct fastrpc_device {
@@ -2421,6 +2442,78 @@ static struct platform_driver fastrpc_cb_driver = {
 	},
 };
 
+#ifdef AC5P_LEGACY_DEVNAME
+/*
+ * AC5P: the stock AC5P userspace (libadsprpc.so from the vendor image, used by
+ * sscrpcd and the whole SSC sensor stack) opens hard-coded legacy node names.
+ * Expose the same channel a second time under that name so no binary patching
+ * or /dev symlink is needed.
+ */
+static const char *fastrpc_legacy_name(const char *domain, bool secure)
+{
+	if (!strncmp(domain, "adsp", 4))
+		return secure ? "adsprpc-smd-secure" : "adsprpc-smd";
+	if (!strncmp(domain, "cdsp", 4))
+		return secure ? "cdsprpc-smd-secure" : "cdsprpc-smd";
+	if (!strncmp(domain, "mdsp", 4))
+		return secure ? "mdsprpc-smd-secure" : "mdsprpc-smd";
+	if (!strncmp(domain, "sdsp", 4))
+		return secure ? "sdsprpc-smd-secure" : "sdsprpc-smd";
+	if (!strncmp(domain, "gdsp", 4))
+		return secure ? "gdsprpc-smd-secure" : "gdsprpc-smd";
+	return NULL;
+}
+
+static int fastrpc_register_legacy_alias(struct device *dev,
+					 struct fastrpc_channel_ctx *cctx,
+					 const char *domain, bool is_secured)
+{
+	struct fastrpc_device *alias;
+	const char *name = fastrpc_legacy_name(domain, is_secured);
+	int err;
+
+	if (!name)
+		return 0;
+
+	alias = devm_kzalloc(dev, sizeof(*alias), GFP_KERNEL);
+	if (!alias)
+		return -ENOMEM;
+
+	alias->secure = is_secured;
+	alias->cctx = cctx;
+	alias->miscdev.minor = MISC_DYNAMIC_MINOR;
+	alias->miscdev.fops = &fastrpc_fops;
+	alias->miscdev.name = name;
+
+	err = misc_register(&alias->miscdev);
+	if (err) {
+		dev_warn(dev, "AC5P: legacy alias /dev/%s not registered: %d\n",
+			 name, err);
+		return 0;	/* the mainline node still works */
+	}
+
+	if (is_secured)
+		cctx->legacy_secure_fdevice = alias;
+	else
+		cctx->legacy_fdevice = alias;
+
+	dev_info(dev, "AC5P: legacy alias /dev/%s registered\n", name);
+	return 0;
+}
+#endif
+
+static void fastrpc_deregister_legacy_aliases(struct fastrpc_channel_ctx *cctx)
+{
+	if (cctx->legacy_fdevice) {
+		misc_deregister(&cctx->legacy_fdevice->miscdev);
+		cctx->legacy_fdevice = NULL;
+	}
+	if (cctx->legacy_secure_fdevice) {
+		misc_deregister(&cctx->legacy_secure_fdevice->miscdev);
+		cctx->legacy_secure_fdevice = NULL;
+	}
+}
+
 static int fastrpc_device_register(struct device *dev, struct fastrpc_channel_ctx *cctx,
 				   bool is_secured, const char *domain)
 {
@@ -2446,6 +2539,9 @@ static int fastrpc_device_register(struct device *dev, struct fastrpc_channel_ct
 			cctx->secure_fdevice = fdev;
 		else
 			cctx->fdevice = fdev;
+#ifdef AC5P_LEGACY_DEVNAME
+		fastrpc_register_legacy_alias(dev, cctx, domain, is_secured);
+#endif
 	}
 
 	return err;
@@ -2542,6 +2638,61 @@ static int fastrpc_init_reserved_mem(struct fastrpc_channel_ctx *cctx,
 				  cctx->vmperms, cctx->vmcount);
 }
 
+
+#ifdef AC5P_HAVE_PDR
+/*
+ * AC5P: invoked by the PDR core whenever msm/adsp/sensor_pd changes state.
+ * The indication is only ever delivered because we subscribed in
+ * fastrpc_setup_sensors_pdr(); without the lookup pdr_indication_cb() drops it.
+ */
+static void fastrpc_sensors_pd_cb(int state, char *service_path, void *priv)
+{
+	struct fastrpc_channel_ctx *cctx = priv;
+	bool up = (state == SERVREG_SERVICE_STATE_UP);
+
+	cctx->sensors_pd_up = up;
+
+	if (cctx->rpdev)
+		dev_info(&cctx->rpdev->dev,
+			 "AC5P: PDR %s is now %s (state 0x%x)\n",
+			 service_path, up ? "UP" : "down", state);
+	else
+		pr_info("AC5P: PDR %s is now %s (state 0x%x)\n",
+			service_path, up ? "UP" : "down", state);
+}
+
+static int fastrpc_setup_sensors_pdr(struct fastrpc_channel_ctx *cctx,
+				     struct device *rdev)
+{
+	struct pdr_handle *pdr;
+	struct pdr_service *pds;
+	int err = 0;
+
+	pdr = pdr_handle_alloc(fastrpc_sensors_pd_cb, cctx);
+	if (IS_ERR(pdr)) {
+		err = PTR_ERR(pdr);
+		dev_warn(rdev, "AC5P: pdr_handle_alloc failed: %d\n", err);
+		return err;
+	}
+
+	pds = pdr_add_lookup(pdr, "tms/servreg", "msm/adsp/sensor_pd");
+	if (IS_ERR(pds)) {
+		err = PTR_ERR(pds);
+		dev_warn(rdev, "AC5P: pdr_add_lookup(msm/adsp/sensor_pd) failed: %d\n",
+			 err);
+		pdr_handle_release(pdr);
+		return err;
+	}
+
+	cctx->pdr = pdr;
+	cctx->sensors_pds = pds;
+
+	dev_info(rdev,
+		 "AC5P: PDR lookup enabled for tms/servreg (msm/adsp/sensor_pd)\n");
+	return 0;
+}
+#endif
+
 static int fastrpc_rpmsg_probe(struct rpmsg_device *rpdev)
 {
 	struct device *rdev = &rpdev->dev;
@@ -2580,6 +2731,9 @@ static int fastrpc_rpmsg_probe(struct rpmsg_device *rpdev)
 	data = kzalloc_obj(*data);
 	if (!data)
 		return -ENOMEM;
+
+	/* AC5P: the PDR callback needs the channel context rpdev right away */
+	data->rpdev = rpdev;
 
 	if (vmcount) {
 		data->vmcount = vmcount;
@@ -2643,9 +2797,24 @@ static int fastrpc_rpmsg_probe(struct rpmsg_device *rpdev)
 	if (err)
 		goto err_deregister_fdev;
 
+#ifdef AC5P_HAVE_PDR
+	/*
+	 * AC5P: the ADSP firmware publishes msm/adsp/sensor_pd at boot, but
+	 * only subscribers ever see the indication. Subscribe here so the
+	 * sensors PD state is tracked for this channel.
+	 */
+	if (domain_id == ADSP_DOMAIN_ID &&
+	    of_property_read_bool(rdev->of_node,
+				  "qcom,fastrpc-adsp-sensors-pdr"))
+		fastrpc_setup_sensors_pdr(data, rdev);
+#endif
+
 	return 0;
 
 err_deregister_fdev:
+#ifdef AC5P_LEGACY_DEVNAME
+	fastrpc_deregister_legacy_aliases(data);
+#endif
 	if (data->fdevice)
 		misc_deregister(&data->fdevice->miscdev);
 	if (data->secure_fdevice)
@@ -2675,6 +2844,14 @@ static void fastrpc_rpmsg_remove(struct rpmsg_device *rpdev)
 	struct fastrpc_user *user;
 	unsigned long flags;
 
+#ifdef AC5P_HAVE_PDR
+	if (cctx->pdr) {
+		pdr_handle_release(cctx->pdr);
+		cctx->pdr = NULL;
+		cctx->sensors_pds = NULL;
+	}
+#endif
+
 	/* No invocations past this point */
 	spin_lock_irqsave(&cctx->lock, flags);
 	cctx->rpdev = NULL;
@@ -2687,6 +2864,10 @@ static void fastrpc_rpmsg_remove(struct rpmsg_device *rpdev)
 
 	if (cctx->secure_fdevice)
 		misc_deregister(&cctx->secure_fdevice->miscdev);
+
+#ifdef AC5P_LEGACY_DEVNAME
+	fastrpc_deregister_legacy_aliases(cctx);
+#endif
 
 	list_for_each_entry_safe(buf, b, &cctx->invoke_interrupted_mmaps, node)
 		list_del(&buf->node);

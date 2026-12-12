@@ -153,6 +153,7 @@ struct inv_icm42600_apex {
  *  @map:		regmap pointer.
  *  @vdd_supply:	VDD voltage regulator for the chip.
  *  @vddio_supply:	I/O voltage regulator for the chip.
+ *  @vddio_enabled:	Whether the driver holds an I/O supply enable.
  *  @irq:		chip irq, required to enable/disable and set wakeup
  *  @orientation:	sensor chip orientation relative to main hardware.
  *  @conf:		chip sensors configurations.
@@ -170,6 +171,7 @@ struct inv_icm42600_state {
 	const char *name;
 	struct regmap *map;
 	struct regulator *vddio_supply;
+	bool vddio_enabled;
 	int irq;
 	struct iio_mount_matrix orientation;
 	struct inv_icm42600_conf conf;
