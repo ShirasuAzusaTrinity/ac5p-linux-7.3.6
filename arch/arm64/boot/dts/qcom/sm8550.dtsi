@@ -6228,6 +6228,7 @@
 
 		cpu3-top-thermal {
 			thermal-sensors = <&tsens0 5>;
+			polling-delay-passive = <100>;
 
 			trips {
 				cpu3_top_alert0: trip-point0 {
@@ -6248,10 +6249,26 @@
 					type = "critical";
 				};
 			};
+			/*
+			 * AC5P: cpufreq cooling registers one device per policy, and
+			 * thermal_of only matches a map whose phandle equals the
+			 * cooling device's own node (of_get_cpu_node(policy->cpu)).
+			 * policy0 covers cpu0-2, policy3 covers cpu3-6 and policy7
+			 * covers cpu7, so every zone in a cluster points at that
+			 * cluster's policy CPU.
+			 */
+			cooling-maps {
+				map0 {
+					trip = <&cpu3_top_alert0>;
+					cooling-device = <&cpu3 0 THERMAL_NO_LIMIT>;
+				};
+			};
+
 		};
 
 		cpu3-bottom-thermal {
 			thermal-sensors = <&tsens0 6>;
+			polling-delay-passive = <100>;
 
 			trips {
 				cpu3_bottom_alert0: trip-point0 {
@@ -6272,10 +6289,26 @@
 					type = "critical";
 				};
 			};
+			/*
+			 * AC5P: cpufreq cooling registers one device per policy, and
+			 * thermal_of only matches a map whose phandle equals the
+			 * cooling device's own node (of_get_cpu_node(policy->cpu)).
+			 * policy0 covers cpu0-2, policy3 covers cpu3-6 and policy7
+			 * covers cpu7, so every zone in a cluster points at that
+			 * cluster's policy CPU.
+			 */
+			cooling-maps {
+				map0 {
+					trip = <&cpu3_bottom_alert0>;
+					cooling-device = <&cpu3 0 THERMAL_NO_LIMIT>;
+				};
+			};
+
 		};
 
 		cpu4-top-thermal {
 			thermal-sensors = <&tsens0 7>;
+			polling-delay-passive = <100>;
 
 			trips {
 				cpu4_top_alert0: trip-point0 {
@@ -6296,10 +6329,26 @@
 					type = "critical";
 				};
 			};
+			/*
+			 * AC5P: cpufreq cooling registers one device per policy, and
+			 * thermal_of only matches a map whose phandle equals the
+			 * cooling device's own node (of_get_cpu_node(policy->cpu)).
+			 * policy0 covers cpu0-2, policy3 covers cpu3-6 and policy7
+			 * covers cpu7, so every zone in a cluster points at that
+			 * cluster's policy CPU.
+			 */
+			cooling-maps {
+				map0 {
+					trip = <&cpu4_top_alert0>;
+					cooling-device = <&cpu3 0 THERMAL_NO_LIMIT>;
+				};
+			};
+
 		};
 
 		cpu4-bottom-thermal {
 			thermal-sensors = <&tsens0 8>;
+			polling-delay-passive = <100>;
 
 			trips {
 				cpu4_bottom_alert0: trip-point0 {
@@ -6320,10 +6369,26 @@
 					type = "critical";
 				};
 			};
+			/*
+			 * AC5P: cpufreq cooling registers one device per policy, and
+			 * thermal_of only matches a map whose phandle equals the
+			 * cooling device's own node (of_get_cpu_node(policy->cpu)).
+			 * policy0 covers cpu0-2, policy3 covers cpu3-6 and policy7
+			 * covers cpu7, so every zone in a cluster points at that
+			 * cluster's policy CPU.
+			 */
+			cooling-maps {
+				map0 {
+					trip = <&cpu4_bottom_alert0>;
+					cooling-device = <&cpu3 0 THERMAL_NO_LIMIT>;
+				};
+			};
+
 		};
 
 		cpu5-top-thermal {
 			thermal-sensors = <&tsens0 9>;
+			polling-delay-passive = <100>;
 
 			trips {
 				cpu5_top_alert0: trip-point0 {
@@ -6344,10 +6409,26 @@
 					type = "critical";
 				};
 			};
+			/*
+			 * AC5P: cpufreq cooling registers one device per policy, and
+			 * thermal_of only matches a map whose phandle equals the
+			 * cooling device's own node (of_get_cpu_node(policy->cpu)).
+			 * policy0 covers cpu0-2, policy3 covers cpu3-6 and policy7
+			 * covers cpu7, so every zone in a cluster points at that
+			 * cluster's policy CPU.
+			 */
+			cooling-maps {
+				map0 {
+					trip = <&cpu5_top_alert0>;
+					cooling-device = <&cpu3 0 THERMAL_NO_LIMIT>;
+				};
+			};
+
 		};
 
 		cpu5-bottom-thermal {
 			thermal-sensors = <&tsens0 10>;
+			polling-delay-passive = <100>;
 
 			trips {
 				cpu5_bottom_alert0: trip-point0 {
@@ -6368,10 +6449,26 @@
 					type = "critical";
 				};
 			};
+			/*
+			 * AC5P: cpufreq cooling registers one device per policy, and
+			 * thermal_of only matches a map whose phandle equals the
+			 * cooling device's own node (of_get_cpu_node(policy->cpu)).
+			 * policy0 covers cpu0-2, policy3 covers cpu3-6 and policy7
+			 * covers cpu7, so every zone in a cluster points at that
+			 * cluster's policy CPU.
+			 */
+			cooling-maps {
+				map0 {
+					trip = <&cpu5_bottom_alert0>;
+					cooling-device = <&cpu3 0 THERMAL_NO_LIMIT>;
+				};
+			};
+
 		};
 
 		cpu6-top-thermal {
 			thermal-sensors = <&tsens0 11>;
+			polling-delay-passive = <100>;
 
 			trips {
 				cpu6_top_alert0: trip-point0 {
@@ -6392,10 +6489,26 @@
 					type = "critical";
 				};
 			};
+			/*
+			 * AC5P: cpufreq cooling registers one device per policy, and
+			 * thermal_of only matches a map whose phandle equals the
+			 * cooling device's own node (of_get_cpu_node(policy->cpu)).
+			 * policy0 covers cpu0-2, policy3 covers cpu3-6 and policy7
+			 * covers cpu7, so every zone in a cluster points at that
+			 * cluster's policy CPU.
+			 */
+			cooling-maps {
+				map0 {
+					trip = <&cpu6_top_alert0>;
+					cooling-device = <&cpu3 0 THERMAL_NO_LIMIT>;
+				};
+			};
+
 		};
 
 		cpu6-bottom-thermal {
 			thermal-sensors = <&tsens0 12>;
+			polling-delay-passive = <100>;
 
 			trips {
 				cpu6_bottom_alert0: trip-point0 {
@@ -6416,10 +6529,26 @@
 					type = "critical";
 				};
 			};
+			/*
+			 * AC5P: cpufreq cooling registers one device per policy, and
+			 * thermal_of only matches a map whose phandle equals the
+			 * cooling device's own node (of_get_cpu_node(policy->cpu)).
+			 * policy0 covers cpu0-2, policy3 covers cpu3-6 and policy7
+			 * covers cpu7, so every zone in a cluster points at that
+			 * cluster's policy CPU.
+			 */
+			cooling-maps {
+				map0 {
+					trip = <&cpu6_bottom_alert0>;
+					cooling-device = <&cpu3 0 THERMAL_NO_LIMIT>;
+				};
+			};
+
 		};
 
 		cpu7-top-thermal {
 			thermal-sensors = <&tsens0 13>;
+			polling-delay-passive = <100>;
 
 			trips {
 				cpu7_top_alert0: trip-point0 {
@@ -6440,10 +6569,26 @@
 					type = "critical";
 				};
 			};
+			/*
+			 * AC5P: cpufreq cooling registers one device per policy, and
+			 * thermal_of only matches a map whose phandle equals the
+			 * cooling device's own node (of_get_cpu_node(policy->cpu)).
+			 * policy0 covers cpu0-2, policy3 covers cpu3-6 and policy7
+			 * covers cpu7, so every zone in a cluster points at that
+			 * cluster's policy CPU.
+			 */
+			cooling-maps {
+				map0 {
+					trip = <&cpu7_top_alert0>;
+					cooling-device = <&cpu7 0 THERMAL_NO_LIMIT>;
+				};
+			};
+
 		};
 
 		cpu7-middle-thermal {
 			thermal-sensors = <&tsens0 14>;
+			polling-delay-passive = <100>;
 
 			trips {
 				cpu7_middle_alert0: trip-point0 {
@@ -6464,10 +6609,26 @@
 					type = "critical";
 				};
 			};
+			/*
+			 * AC5P: cpufreq cooling registers one device per policy, and
+			 * thermal_of only matches a map whose phandle equals the
+			 * cooling device's own node (of_get_cpu_node(policy->cpu)).
+			 * policy0 covers cpu0-2, policy3 covers cpu3-6 and policy7
+			 * covers cpu7, so every zone in a cluster points at that
+			 * cluster's policy CPU.
+			 */
+			cooling-maps {
+				map0 {
+					trip = <&cpu7_middle_alert0>;
+					cooling-device = <&cpu7 0 THERMAL_NO_LIMIT>;
+				};
+			};
+
 		};
 
 		cpu7-bottom-thermal {
 			thermal-sensors = <&tsens0 15>;
+			polling-delay-passive = <100>;
 
 			trips {
 				cpu7_bottom_alert0: trip-point0 {
@@ -6488,6 +6649,21 @@
 					type = "critical";
 				};
 			};
+			/*
+			 * AC5P: cpufreq cooling registers one device per policy, and
+			 * thermal_of only matches a map whose phandle equals the
+			 * cooling device's own node (of_get_cpu_node(policy->cpu)).
+			 * policy0 covers cpu0-2, policy3 covers cpu3-6 and policy7
+			 * covers cpu7, so every zone in a cluster points at that
+			 * cluster's policy CPU.
+			 */
+			cooling-maps {
+				map0 {
+					trip = <&cpu7_bottom_alert0>;
+					cooling-device = <&cpu7 0 THERMAL_NO_LIMIT>;
+				};
+			};
+
 		};
 
 		aoss1-thermal {
@@ -6510,6 +6686,7 @@
 
 		cpu0-thermal {
 			thermal-sensors = <&tsens1 1>;
+			polling-delay-passive = <100>;
 
 			trips {
 				cpu0_alert0: trip-point0 {
@@ -6530,10 +6707,26 @@
 					type = "critical";
 				};
 			};
+			/*
+			 * AC5P: cpufreq cooling registers one device per policy, and
+			 * thermal_of only matches a map whose phandle equals the
+			 * cooling device's own node (of_get_cpu_node(policy->cpu)).
+			 * policy0 covers cpu0-2, policy3 covers cpu3-6 and policy7
+			 * covers cpu7, so every zone in a cluster points at that
+			 * cluster's policy CPU.
+			 */
+			cooling-maps {
+				map0 {
+					trip = <&cpu0_alert0>;
+					cooling-device = <&cpu0 0 THERMAL_NO_LIMIT>;
+				};
+			};
+
 		};
 
 		cpu1-thermal {
 			thermal-sensors = <&tsens1 2>;
+			polling-delay-passive = <100>;
 
 			trips {
 				cpu1_alert0: trip-point0 {
@@ -6554,10 +6747,26 @@
 					type = "critical";
 				};
 			};
+			/*
+			 * AC5P: cpufreq cooling registers one device per policy, and
+			 * thermal_of only matches a map whose phandle equals the
+			 * cooling device's own node (of_get_cpu_node(policy->cpu)).
+			 * policy0 covers cpu0-2, policy3 covers cpu3-6 and policy7
+			 * covers cpu7, so every zone in a cluster points at that
+			 * cluster's policy CPU.
+			 */
+			cooling-maps {
+				map0 {
+					trip = <&cpu1_alert0>;
+					cooling-device = <&cpu0 0 THERMAL_NO_LIMIT>;
+				};
+			};
+
 		};
 
 		cpu2-thermal {
 			thermal-sensors = <&tsens1 3>;
+			polling-delay-passive = <100>;
 
 			trips {
 				cpu2_alert0: trip-point0 {
@@ -6578,6 +6787,21 @@
 					type = "critical";
 				};
 			};
+			/*
+			 * AC5P: cpufreq cooling registers one device per policy, and
+			 * thermal_of only matches a map whose phandle equals the
+			 * cooling device's own node (of_get_cpu_node(policy->cpu)).
+			 * policy0 covers cpu0-2, policy3 covers cpu3-6 and policy7
+			 * covers cpu7, so every zone in a cluster points at that
+			 * cluster's policy CPU.
+			 */
+			cooling-maps {
+				map0 {
+					trip = <&cpu2_alert0>;
+					cooling-device = <&cpu0 0 THERMAL_NO_LIMIT>;
+				};
+			};
+
 		};
 
 		cdsp0-thermal {
