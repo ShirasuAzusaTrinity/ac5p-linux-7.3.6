@@ -1,7 +1,7 @@
 # AC5P · Linux 7.3.6
 
 DJI Osmo Action 5 Pro（**QCS8550**，骁龙 8 Gen 2 的无基带版本）上的上游主线内核。
-原厂跑 5.15，这棵树换成 `linux-7.3.6`，在上面跑 Android 12 treble GSI。
+原厂跑 5.15，这棵树换成 `linux-7.3.6`，目标是在上面跑 Android 12 treble GSI。
 
 不是厂商内核的 fork。从 kernel.org 的纯净 tarball 起步，只补这块板子缺的东西：
 
@@ -31,7 +31,6 @@ DJI Osmo Action 5 Pro（**QCS8550**，骁龙 8 Gen 2 的无基带版本）上的
 
 - **相机** —— OV50H40 驱动在，`camera.provider@2.7` 也起得来，但 HAL 还在 `St12out_of_range` 上崩，得换条路
 - **前屏背光** —— 面板能驱动，背光只接了主屏
-- **不接 USB 的开机** —— 一直是 `fastboot boot` 带起来的，没试过拔线直接按电源键
 
 ## 编译
 
@@ -61,26 +60,17 @@ make O=/path/to/out ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- olddefconfig
 make O=/path/to/out ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- -j"$(nproc)" Image dtbs modules
 ```
 
-## 刷机
-
-> [!WARNING]
-> `CONFIG_CMDLINE_FORCE=y` 别动。原机 bootloader 内嵌的 cmdline 指向原厂 5.15 的 root，
-> 一旦让内核采纳它（改成 `CMDLINE_FROM_BOOTLOADER`、清空 `FORCE`、或者试图 EXTEND），
-> 实机直接 `unable to boot`。arm64 也确实没有 `CONFIG_CMDLINE_EXTEND`。
->
-> 另外：不要 `fastboot flash` 任何分区，也不要 `adb root`（会搞挂 adbd），提权用 `su 0`。
-
-```bash
-adb reboot bootloader
-fastboot boot r76-carrier-en.img   # 只 boot，不 flash
-```
-
-`r76-carrier-en.img` 是启动载体，里面装的是自定义 UEFI `r76` 和 `BOOTAA64.EFI`，后者去加载
-`Image` 和 dtb。设备树是这一个：
+## 产物
 
 ```
+arch/arm64/boot/Image
 arch/arm64/boot/dts/qcom/sm8550-dji-osmo-action5-pro-full.dtb
 ```
+
+> [!WARNING]
+> `config-7.3.6-ac5p` 里 `CONFIG_CMDLINE_FORCE=y` 是刻意留的，别改成让 bootloader 的
+> cmdline 生效 —— 那样内核会去挂一个不存在的 rootfs，实机直接 `unable to boot`。
+> arm64 也确实没有 `CONFIG_CMDLINE_EXTEND`。改之前先读一遍 `CONFIG_CMDLINE` 那 230 字节。
 
 ## 仓库里还有什么
 
@@ -95,9 +85,9 @@ arch/arm64/boot/dts/qcom/sm8550-dji-osmo-action5-pro-full.dtb
 
 ## KernelSU
 
-来源 `tiann/KernelSU`，`git describe` 为 `v3.3.1-81-gfcd6978b`，`KSU_VERSION` 32761。
+源码在 `drivers/kernelsu/`，内建，不是模块。
 
-**Manager APK 必须用同一个 commit 编译**，否则版本校验过不去。
+上游移进树之后 git 版本号推断不出来，`Kbuild` 里直接钉了 `KSU_VERSION=32762`（对应 `tiann/KernelSU` main 的 `d83cdacd`，2762 commits）。配 Manager 端时版本号要对得上，否则校验过不去。
 
 ## 许可
 
