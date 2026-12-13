@@ -250,7 +250,7 @@ if (IS_ENABLED(CONFIG_BRCMDBG))
 
 ## 1.4 ASHMEM（Android 共享内存）
 
-Android 12 的 GSI 需要 `/dev/ashmem`。上游主线在 5.x 后就删除了 ashmem。
+设备用户态需要 `/dev/ashmem`。上游主线在 5.x 后就删除了 ashmem。
 
 ### 新增 `drivers/staging/android/` 整个目录（6 文件 / 1,049 行）
 

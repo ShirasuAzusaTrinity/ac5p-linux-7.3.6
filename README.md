@@ -1,7 +1,7 @@
 # AC5P · Linux 7.3.6 主线内核
 
 **DJI Osmo Action 5 Pro**（代号 **AC5P**，SoC **QCS8550 / SM8550**）的**上游主线 Linux 内核**，
-目标是替换原厂 5.15 内核，在其上运行 Android 12 treble GSI。
+目标是替换原厂 5.15 内核，在其上运行 Ubuntu。
 
 这不是厂商内核的 fork，而是从 **kernel.org 上游 `linux-7.3.6`** 起步，
 只为这块板子加必需的驱动与设备树。改动量刻意压到最小：
@@ -16,7 +16,7 @@
 | `uname -r` | `7.3.6-ShirasuAzusa-AC5P` |
 | 架构 | `arm64` |
 | 目标设备 | DJI Osmo Action 5 Pro（QCS8550，无基带、无独立 GPU） |
-| 目标系统 | Android 12 / API 31，treble GSI，system-as-root |
+| 目标系统 | Ubuntu（arm64 用户态） |
 | Root | KernelSU `v3.3.1-81-gfcd6978b`，内建 `CONFIG_KSU=y` |
 | 仓库内容 | 96,319 个跟踪条目：96,217 个 blob + 102 个符号链接，分布在 6,314 个 tree 里 |
 
@@ -292,14 +292,14 @@ CONFIG_CMDLINE_FORCE=y
 
 | 参数 | 作用 |
 |---|---|
-| `allow_mismatched_32bit_el0` | 允许 32 位进程在混合 EL0 配置下运行（GSI 里有 32 位 HAL） |
+| `allow_mismatched_32bit_el0` | 允许 32 位进程在混合 EL0 配置下运行 |
 | `clk_ignore_unused` | 不回收"未使用"时钟（否则 DSI/相机时钟被关） |
 | `pd_ignore_unused` | 同上，电源域 |
 | `vt.global_cursor_default=0` | 关掉 tty 光标闪烁 |
 | `video=DSI-2:d` | 禁用 simpledrm 对 DSI-2 的接管（面板驱动自己管） |
-| `androidboot.hardware=ac5p` | GSI 用来选 `init.ac5p.rc` |
-| `androidboot.selinux=permissive` | 首启宽容模式，否则 SELinux 拒绝一切 |
-| `androidboot.serialno=AC5PMIKU0001` | adb 序列号 |
+| `androidboot.hardware=ac5p` | 向用户态暴露的硬件名（保留参数） |
+| `androidboot.selinux=permissive` | 保留的 Android 兼容参数，Ubuntu 用户态不解析 |
+| `androidboot.serialno=AC5PMIKU0001` | 向用户态暴露的序列号（保留参数） |
 | `audit=0` | 关 audit 噪声 |
 | `printk.devkmsg=on` | 允许用户态写 `/dev/kmsg` |
 | `loglevel=4` | 只打 warning 以上，避免刷屏 |
