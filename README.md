@@ -44,21 +44,31 @@ export ARCH=arm64
 export CROSS_COMPILE=aarch64-linux-gnu-
 
 cp ac5p/config-7.3.6-ac5p .config
-make olddefconfig
-make -j"$(nproc)" Image dtbs modules
+make LOCALVERSION= olddefconfig
+make -j"$(nproc)" LOCALVERSION= Image dtbs modules
 ```
 
-两个坑：
+三个坑：
 
 - `CROSS_COMPILE` 不能省。漏了会报 `gcc: error: unrecognized command-line option '-mlittle-endian'`。
+- `LOCALVERSION=` 也不能省，而且**每一条 make 都要带**。`scripts/setlocalversion:201` 的规则是：`LOCALVERSION` 没被赋值、源码树又不在 annotated tag 上时，自动给版本号补一个 `+`。这棵树上面叠了提交，永远不在 tag 上，所以裸 `make` 得到的是 `7.3.6-ShirasuAzusa-AC5P+`。这个 `+` 会写进每一个 `.ko` 的 `vermagic`，而设备上的模块路径是钉死的 `7.3.6-ShirasuAzusa-AC5P`，于是全部模块都装不上。给成空字符串（不是「不写」）才能关掉补 `+` 的分支。
 - `ac5p/config-7.3.6-ac5p` 里 `CONFIG_INITRAMFS_SOURCE` 指着 `/tmp/ac5p_miku_work/initramfs-android.cpio.gz`，那是我机器上的临时路径。编译前改成你自己的，或者清空改用外部 initramfs。
 
 想保持源码树干净就加 `O=`：
 
 ```bash
-make O=/path/to/out ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- olddefconfig
-make O=/path/to/out ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- -j"$(nproc)" Image dtbs modules
+make O=/path/to/out ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- LOCALVERSION= olddefconfig
+make O=/path/to/out ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- -j"$(nproc)" LOCALVERSION= Image dtbs modules
 ```
+
+编完先确认一下版本号对不对，省得白刷一遍：
+
+```bash
+cat out/include/config/kernel.release      # 不该有结尾的 +
+strings -a out/.../aw8896.ko | grep vermagic
+```
+
+懒得记这些就 `ac5p/build.sh`，它把上面几条都串好了，`OUT=` 和 `JOBS=` 可以覆盖输出目录和并行数。
 
 ## 产物
 
