@@ -18,6 +18,17 @@
 # CONFIG_INITRAMFS_SOURCE in ac5p/config-7.3.6-ac5p points at a scratch path that
 # only exists on the machine the config was captured from.  Point INITRAMFS at a
 # real cpio, or leave it unset to build with no embedded initramfs at all.
+#
+# Whatever ends up embedded has to carry a static /dev/console.  kernel_init()
+# opens it before devtmpfs exists, so a payload without that node cannot give the
+# kernel a stdio to run init with, and the boot stops at
+#
+#   unable to open an initial console.
+#
+# The same trap applies to /init itself: it must be the trampoline that mounts
+# the SD card and execs /system/bin/init.  A payload that expects android_root=
+# on the command line will not find a root here, because CONFIG_CMDLINE_FORCE
+# pins the command line and it has no android_root= in it.
 set -e
 
 cd "$(dirname "$0")/.." || exit 1
@@ -44,6 +55,25 @@ case "$release" in
 esac
 
 make -j"$JOBS" O="$OUT" LOCALVERSION= Image dtbs modules </dev/null
+
+# A payload without /dev/console boots no further than the kernel's first console
+# open, so check the embedded archive rather than the file the config points at.
+echo
+src=$(sed -n 's/^CONFIG_INITRAMFS_SOURCE="\(.*\)"$/\1/p' "$OUT/.config")
+echo "initramfs source: ${src:-<none>}"
+if [ -z "$src" ]; then
+    echo "  no embedded initramfs"
+elif [ ! -e "$src" ]; then
+    echo "REFUSING: CONFIG_INITRAMFS_SOURCE points at a missing file: $src" >&2
+    exit 1
+elif ! zcat "$src" 2>/dev/null | cpio -it 2>/dev/null | grep -qx 'dev/console'; then
+    echo "REFUSING: $src has no static dev/console; the kernel cannot open an" >&2
+    echo "          initial console and the boot stops before init runs." >&2
+    exit 1
+else
+    echo "  dev/console present"
+    zcat "$src" | cpio -it 2>/dev/null | sed 's/^/    /'
+fi
 
 echo
 ls -l "$OUT/arch/arm64/boot/Image"
