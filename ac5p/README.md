@@ -25,7 +25,7 @@ LC_ALL=C diff -rq --no-dereference linux-7.3.6 repo-export
 |---|---|---|
 | 修改的既有文件 | **33** | 上游同名文件存在，内容不同 |
 | 新增源文件 | **10** | 上游无此路径 |
-| 新增目录 | **3** | `ac5p/`（39 条目）、`drivers/kernelsu/`（163 文件）、`drivers/staging/android/`（6 文件） |
+| 新增目录 | **3** | `ac5p/`（40 文件）、`drivers/kernelsu/`（163 文件）、`drivers/staging/android/`（6 文件） |
 | 删除的既有文件 | **0** | — |
 | 净增行数 | **+485 / −38** | 仅统计 33 个修改文件 |
 
@@ -38,7 +38,8 @@ LC_ALL=C diff -rq --no-dereference linux-7.3.6 repo-export
 ```
 ac5p/
 ├── README.md                  ← 本文件
-├── config-7.3.6-ac5p          ← 实际构建用 .config（263,332 B）
+├── build.sh                   ← 构建脚本（LOCALVERSION / INITRAMFS）
+├── config-7.3.6-ac5p          ← 实际构建用 .config（263,534 B）
 ├── patches/                   ← 33 个 diff -u 补丁，与下方顺序一致
 │   ├── 01-.gitignore.patch
 │   ├── 02-arch_arm64_boot_dts_qcom_Makefile.patch
@@ -303,8 +304,8 @@ static int shmem_mmap_prepare(struct vm_area_desc *desc)
 `shmem_anon_vm_ops`；tmpfs 里仍挂着的文件用 `shmem_vm_ops`。
 ashmem 需要这个判断，所以必须导出。
 
-> 之所以要自己实现 ashmem，是因为 GSI 里 `libc` / `libbinder` 的
-> `/dev/ashmem` 调用没有可替代品；不用 `memfd` 是因为 GSI 的 SELinux
+> 之所以要自己实现 ashmem，是因为用户态 `libc` / `libbinder` 的
+> `/dev/ashmem` 调用没有可替代品；不用 `memfd` 是因为现有 SELinux
 > 策略只允许访问 `ashmem_device`。
 
 ---
@@ -320,12 +321,12 @@ if (mode && !strncmp(dev_name(dev), "system", 6))
 
 **为什么必须在驱动里做，不能靠 `ueventd.rc`：**
 
-1. `dma_heap_init()` 是 `subsys_initcall`，比 Android `init` 启动 `ueventd` 早得多。
+1. `dma_heap_init()` 是 `subsys_initcall`，比用户态 `init` 启动 `ueventd` 早得多。
 2. `/dev/dma_heap/*` 的 uevent 在 `ueventd` 起来前就发完了，无人接收。
 3. `/system/etc/ueventd.rc` 的 `/dev/dma_heap/system 0444 system system` 规则永远不生效。
 4. 节点停留在内核 class 默认的 `crw-------`。
-5. `mediacodec` / `media.swcodec` 以非 root `O_RDWR` 打开失败 → C2 软编全挂
-   （`screenrecord`、`scrcpy`、MediaCodec surface encode 全部失败）。
+5. 非 root 的用户态媒体进程以 `O_RDWR` 打开失败 → 编解码链路全挂
+   （录屏、投屏、surface encode 全部失败）。
 6. `/dev` 是 devtmpfs，节点创建早于 `ueventd`，靠 `ueventd.rc` 补救无效。
 
 `reserved` 与各 `*cma_region` 堆保持 `0600`（仅 root），这是有意的。
@@ -382,7 +383,7 @@ dtb-$(CONFIG_ARCH_QCOM) += sm8550-dji-osmo-action5-pro-full.dtb
 
 | 文件 | 行数 | 字节 | 用途 |
 |---|---|---|---|
-| `sm8550-dji-osmo-action5-pro-full.dts` | 991 | 20,932 | **主 DT**，全部外设 |
+| `sm8550-dji-osmo-action5-pro-full.dts` | 1,220 | 28,458 | **主 DT**，全部外设 |
 | `sm8550-dji-osmo-action5-pro-npu.dts` | 898 | 18,520 | 只含 NPU / EVA |
 | `sm8550-dji-osmo-action5-pro-drm.dts` | 556 | 11,432 | 只含显示链路（调试面板/DSI 用） |
 | `sm8550-dji-osmo-action5-pro-touch.dts` | 489 | 10,198 | 只含触摸 |

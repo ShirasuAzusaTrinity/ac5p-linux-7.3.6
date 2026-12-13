@@ -18,7 +18,7 @@
 | 目标设备 | DJI Osmo Action 5 Pro（QCS8550，无基带、无独立 GPU） |
 | 目标系统 | Ubuntu（arm64 用户态） |
 | Root | KernelSU `v3.3.1-81-gfcd6978b`，内建 `CONFIG_KSU=y` |
-| 仓库内容 | 96,319 个跟踪条目：96,217 个 blob + 102 个符号链接，分布在 6,314 个 tree 里 |
+| 仓库内容 | 96,326 个跟踪条目：96,224 个 blob + 102 个符号链接，分布在 6,314 个 tree 里 |
 
 ---
 
@@ -52,7 +52,7 @@ flowchart TD
     C["L2 uefi_a<br/>5,242,880 B · ELF64 @0xa7000000"] --> D
     D["L3 r76<br/>3,145,728 B · FV，12 个 PE32+（自定义 UEFI）"] --> E
     E["L4 BOOTAA64.EFI<br/>15,872 B · PE32+ EFI_APP"] --> F
-    F["L5 Image + ac5p.dtb<br/>42,498,560 B · ARM64 Linux"]
+    F["L5 Image + ac5p.dtb<br/>41,110,016 B · ARM64 Linux"]
 ```
 
 | 级 | 镜像 | 大小 | 形态 |
@@ -63,7 +63,7 @@ flowchart TD
 | L2 | `uefi_a` | 5,242,880 B | ELF64 @`0xa7000000`，`_FVH` @`0x1028` |
 | L3 | `r76` | 3,145,728 B | FV，12 个 PE32+（自定义 UEFI） |
 | L4 | `BOOTAA64.EFI` | 15,872 B | PE32+ EFI_APP |
-| L5 | `Image` | 42,498,560 B | ARM64 Linux |
+| L5 | `Image` | 41,110,016 B | ARM64 Linux |
 
 `r76` 是**自定义 UEFI**（替换原厂 `uefi_a` 之后的运行阶段），负责：
 
@@ -86,7 +86,7 @@ flowchart TD
 ```
 .
 ├── arch/arm64/boot/dts/qcom/
-│   ├── sm8550-dji-osmo-action5-pro-full.dts     991 行  ← 主 DT
+│   ├── sm8550-dji-osmo-action5-pro-full.dts   1,220 行  ← 主 DT
 │   ├── sm8550-dji-osmo-action5-pro-drm.dts      556 行  ← 显示子集
 │   ├── sm8550-dji-osmo-action5-pro-npu.dts      898 行  ← NPU 子集
 │   ├── sm8550-dji-osmo-action5-pro-touch.dts    489 行  ← 触摸子集
@@ -102,7 +102,8 @@ flowchart TD
 │   └── kernelsu/                                163 文件 ← 内联 KernelSU
 ├── ac5p/
 │   ├── README.md                    ← 逐文件改动详解
-│   ├── config-7.3.6-ac5p            ← 实际构建 .config（263,332 B）
+│   ├── build.sh                     ← 构建脚本（LOCALVERSION / INITRAMFS）
+│   ├── config-7.3.6-ac5p            ← 实际构建 .config（263,534 B）
 │   ├── patches/                     ← 33 个 diff -u 补丁
 │   └── audit/                       ← 权威差异证据
 ├── README.md                        ← 本文件
@@ -126,7 +127,7 @@ flowchart TD
 | 相机 | 10 | OV50H40 驱动 + 寄存器表、CSIPHY 3PH C-PHY、VFE 中断、CSID/ISPIF/CCI |
 | 无线 | 4 | BCM43752 的 PCIe device ID、调试打印门控 |
 | ASHMEM | 6 | 完整驱动 + `shmem_file_vm_ops()` 导出 |
-| dma-heap | 1 | `system` 堆 0666（否则 C2 软编全挂） |
+| dma-heap | 1 | `system` 堆 0666（否则非 root 媒体栈打不开） |
 | 构建入口 | 5 | Kconfig / Makefile / DT Makefile / .gitignore |
 
 ### 逐文件 diffstat（33 个修改文件）
@@ -172,8 +173,8 @@ flowchart TD
 
 | 条目 | 类型 | 规模 |
 |---|---|---|
-| `README.md` | 文件 | 298 行 |
-| `sm8550-dji-osmo-action5-pro-full.dts` | 文件 | 991 行 / 20,932 B |
+| `README.md` | 文件 | 461 行 |
+| `sm8550-dji-osmo-action5-pro-full.dts` | 文件 | 1,220 行 / 28,458 B |
 | `sm8550-dji-osmo-action5-pro-npu.dts` | 文件 | 898 行 / 18,520 B |
 | `sm8550-dji-osmo-action5-pro-drm.dts` | 文件 | 556 行 / 11,432 B |
 | `sm8550-dji-osmo-action5-pro-touch.dts` | 文件 | 489 行 / 10,198 B |
@@ -182,7 +183,7 @@ flowchart TD
 | `panel-truly-ch13613.c` | 文件 | 330 行 / 9,130 B |
 | `ov50h40_regs.h` | 文件 | 1,742 行 / 38,433 B |
 | `ov50h40.c` | 文件 | 709 行 / 20,267 B |
-| `ac5p/` | 目录 | 39 个条目（README + .config + 33 补丁 + 4 审计） |
+| `ac5p/` | 目录 | 40 个文件（README + build.sh + .config + 33 补丁 + 4 审计） |
 | `drivers/kernelsu/` | 目录 | 163 个文件 |
 | `drivers/staging/android/` | 目录 | 6 个文件（ashmem） |
 
@@ -192,10 +193,10 @@ flowchart TD
 
 **2. `dma-heap.c` 的 `0666`**
 
-`dma_heap_init()` 是 `subsys_initcall`，比 Android `ueventd` 早得多，
+`dma_heap_init()` 是 `subsys_initcall`，比用户态 `ueventd` 早得多，
 `/dev/dma_heap/*` 的 uevent 无人接收，`ueventd.rc` 规则永远不生效，
-节点停在 `crw-------`。`mediacodec` 打不开 → `screenrecord` / `scrcpy` /
-MediaCodec surface encode 全挂。必须在驱动里设 `*mode = 0666`。
+节点停在 `crw-------`。非 root 的用户态媒体栈打不开 → 录屏 / 投屏 /
+surface encode 全挂。必须在驱动里设 `*mode = 0666`。
 
 **3. `mm/shmem.c` 导出 `shmem_file_vm_ops()`**
 
@@ -240,9 +241,9 @@ make -j"$(nproc)" Image dtbs modules
 
 | 产物 | 路径 | 实测大小 |
 |---|---|---|
-| 内核 | `arch/arm64/boot/Image` | 42,498,560 B |
-| 设备树 | `arch/arm64/boot/dts/qcom/sm8550-dji-osmo-action5-pro-full.dtb` | 119,918 B |
-| 模块 | 937 个 `.ko` | — |
+| 内核 | `arch/arm64/boot/Image` | 41,110,016 B |
+| 设备树 | `arch/arm64/boot/dts/qcom/sm8550-dji-osmo-action5-pro-full.dtb` | 121,394 B |
+| 模块 | 931 个 `.ko` | — |
 
 带外部输出目录（推荐，源码树保持干净）：
 
@@ -332,7 +333,7 @@ fastboot boot r76-carrier-en.img
 | commit 标题 | `manager: Update Material3 and migrate text fields` |
 | `KSU_VERSION` | **32761**（= 30000 + 2761） |
 | 集成 | 内建 `CONFIG_KSU=y`（非 `.ko`） |
-| 符号数 | 259（`grep -i ksu System.map \| grep -vc checksum`） |
+| 符号数 | 272（`grep -i ksu System.map \| grep -vc checksum`） |
 | 目录规模 | 163 个文件 |
 
 关键符号（`System.map` 实测）：
@@ -403,11 +404,11 @@ LC_ALL=C diff -rq --no-dereference ../linux-7.3.6 ../repo-export
 
 | 项 | 证据 |
 |---|---|
-| 内核可编译 | `Image` 42,498,560 B |
+| 内核可编译 | `Image` 41,110,016 B |
 | `CMDLINE_FORCE` + 230 B cmdline | `.config` 实测 |
-| KSU 内建 | `System.map` 259 个 `ksu` 符号 |
+| KSU 内建 | `System.map` 272 个 `ksu` 符号 |
 | 启动链 | `fastboot boot` 返回 `OKAY` |
-| 937 个外部模块 ABI 一致 | `readelf` 逐个核对 |
+| 931 个外部模块 ABI 一致 | `readelf` 逐个核对 |
 | 与上游差异可审计 | 33 补丁 + 权威 diff（+485 / −38），补丁重放 33/33 逐字节一致 |
 | 仓库无编译产物 / 备份 | 远端 clone 实测 `artifacts: 0`、`backups: 0` |
 | 无真实密钥泄露 | 全树扫描，命中项均为上游自带公开测试密钥 |
@@ -425,7 +426,7 @@ LC_ALL=C diff -rq --no-dereference ../linux-7.3.6 ../repo-export
 
 | Image md5 | 状态 |
 |---|---|
-| `7b4c48b51f5b523c81ab7ed724fc2ea4` | 当前 FORCE 版本，未冷启动验证 |
+| `7b4c48b51f5b523c81ab7ed724fc2ea4` | 历史 FORCE 版本，未冷启动验证 |
 | `90f7d912f8dbdfb581c1b60eae5b5a50` | 上一轮基线 |
 | `89738a998840bcd20306a5e1bd970785` | 兜底 `Image.pre-r13` |
 | `474951599a12d4036935c56374a11f05` | ⛔ **事故版，禁用**（就是 `unable to boot` 那次） |
